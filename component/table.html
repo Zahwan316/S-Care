@@ -1,0 +1,93 @@
+<!--
+  Komponen tabel reusable.
+
+  Pemakaian:
+    renderTable('#erp-table', {
+      headers: ['Nama', 'Kode', 'Saldo'],   // "Aksi" ditambahkan otomatis
+      rows: [
+        ['Kas', '1010', '$ 7,500.00'],
+      ],
+      onAction: function (action, row, index) { ... }
+    });
+-->
+<script>
+  window.renderTable = function (target, config) {
+    config = config || {};
+
+    var table = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!table) return;
+
+    var headers = (config.headers || []).map(function (header) { return String(header); });
+    var hasAction = headers.some(function (header) { return header.toLowerCase() === 'aksi'; });
+    if (!hasAction) headers.push('Aksi');
+
+    var thead = document.createElement('thead');
+    var headRow = document.createElement('tr');
+    headers.forEach(function (label) {
+      var th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = label;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+
+    var tbody = document.createElement('tbody');
+    var actionTypes = [
+      ['lihat', '#i-eye', 'Lihat'],
+      ['edit', '#i-edit', 'Edit'],
+      ['hapus', '#i-trash', 'Hapus']
+    ];
+
+    (config.rows || []).forEach(function (row, index) {
+      var values = Array.isArray(row)
+        ? row
+        : Object.keys(row).map(function (key) { return row[key]; });
+
+      var tr = document.createElement('tr');
+      values.forEach(function (value) {
+        var td = document.createElement('td');
+        td.textContent = value === null || value === undefined ? '' : String(value);
+        tr.appendChild(td);
+      });
+
+      var actionTd = document.createElement('td');
+      var actionCell = document.createElement('div');
+      actionCell.className = 'erp-action-cell';
+
+      actionTypes.forEach(function (item) {
+        var name = item[0];
+        var icon = item[1];
+        var label = item[2];
+
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'erp-action-button' + (name === 'hapus' ? ' erp-action-button--danger' : '');
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.dataset.action = name;
+        button.dataset.index = String(index);
+        button.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"'
+          + ' stroke="currentColor" stroke-width="1.7" stroke-linecap="round"'
+          + ' stroke-linejoin="round" aria-hidden="true"><use href="' + icon + '"></use></svg>';
+        button.addEventListener('click', function () {
+          if (typeof config.onAction === 'function') {
+            config.onAction(name, values, index);
+          }
+        });
+        actionCell.appendChild(button);
+      });
+
+      actionTd.appendChild(actionCell);
+      tr.appendChild(actionTd);
+      tbody.appendChild(tr);
+    });
+
+    table.textContent = '';
+    table.appendChild(thead);
+    table.appendChild(tbody);
+  };
+</script>
+
+<div class="erp-table-wrap">
+  <table id="erp-table" class="erp-table"></table>
+</div>
