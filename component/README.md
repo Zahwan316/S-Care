@@ -9,7 +9,7 @@ File layout di folder ini berupa **HTML + satu `header.php` untuk breadcrumb din
 | `layout.html` | Shell lengkap + Tailwind config + token + SVG sprite + script interaksi. Punya placeholder `{{TITLE}}`, `{{SIDEBAR}}`, `{{HEADER}}`, `{{CONTENT}}` |
 | `sidebar.html` | Sidebar 240px: brand, navigasi Business/Management, sub-item Accounting, user footer |
 | `header.php` | Header 64px: breadcrumb, search, task pill, theme toggle, notification |
-| `table.html` | Komponen tabel reusable + fungsi `renderTable()` |
+| `table.html` | Tabel HTML statis dengan kolom Aksi (lihat, edit, hapus) |
 | `section/accounts.html` | Isi halaman Accounts: heading, 3 KPI card, chart analytics, 2 invoice card |
 | `README.md` | Dokumentasi ini |
 
@@ -19,7 +19,7 @@ Sprite ikon didefinisikan sekali di `layout.html`, lalu dipakai ulang dengan `<u
 
 ## Contoh halaman
 
-Lihat `page/accounts.php`. Isinya hanya:
+Lihat `view/accounts.php`. Isinya hanya:
 
 ```php
 <?php
@@ -39,7 +39,7 @@ Jalankan preview:
 php -S localhost:8000
 ```
 
-lalu buka `http://localhost:8000/page/accounts.php`.
+lalu buka `http://localhost:8000/view/accounts.php`.
 
 ## Memakai konten lain
 
@@ -59,27 +59,21 @@ Kalau `content` tidak diisi, default-nya `section/accounts.html`. Untuk memakai 
 
 ## Komponen tabel
 
-File `table.html` berisi struktur tabel + fungsi `renderTable(target, config)`. Header ditentukan bebas oleh pemanggil; kolom **Aksi** (lihat, edit, hapus) ditambahkan otomatis ke ujung tabel.
+`component/table.html` sekarang **HTML statis murni**: tidak ada PHP, tidak ada JavaScript. Salin seluruh `<section>` di dalamnya ke file konten/halaman mana pun, lalu ubah teks header, isi `<tbody>`, dan `href` aksi sesuai kebutuhan.
 
-Contoh pemakaian ada di `section/table.html` dan halaman `page/table.php`:
+Kolom terakhir bernama **Aksi** dan berisi tiga tautan ikon: lihat (biru), edit (hijau), hapus (merah). Di bawah tabel ada pagination statis: teks "Menampilkan ... dari ... data", tombol Sebelumnya/Berikutnya, dan nomor halaman. Ganti `href="#"` dengan route asli dan sesuaikan jumlah halaman.
 
 ```html
-<script>
-  renderTable('#erp-table', {
-    headers: ['No', 'Nama Akun', 'Kode', 'Saldo'],
-    rows: [
-      ['1', 'Kas', '1010', '$ 7,500.00'],
-    ],
-    onAction: function (action, row, index) {
-      console.log(action, row, index); // 'lihat' | 'edit' | 'hapus'
-    }
-  });
-</script>
+<td>
+  <div class="erp-action-cell">
+    <a class="erp-action-button erp-action-button--view" href="/lihat/1" title="Lihat" aria-label="Lihat">...</a>
+    <a class="erp-action-button erp-action-button--edit" href="/edit/1" title="Edit" aria-label="Edit">...</a>
+    <a class="erp-action-button erp-action-button--danger" href="/hapus/1" title="Hapus" aria-label="Hapus">...</a>
+  </div>
+</td>
 ```
 
-- `headers` bebas diisi sesuai kebutuhan. Kalau sudah ada `'Aksi'`, tidak akan diduplikat.
-- `rows` berupa array of arrays (urutan mengikuti `headers`).
-- Tombol aksi memanggil `onAction(action, row, index)`. Tombol hapus memakai style merah.
+Style tabel dan ikon (`#i-eye`, `#i-edit`, `#i-trash`) sudah tersedia di `layout.html`, jadi tidak perlu menambah CSS/JS lagi.
 
 ## Interaksi bawaan
 

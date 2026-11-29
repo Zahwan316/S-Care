@@ -192,7 +192,16 @@
       .erp-table tbody tr:last-child td { @apply border-b-0; }
       .erp-action-cell { @apply flex items-center justify-end gap-1; }
       .erp-action-button { @apply inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-active hover:text-ink; }
-      .erp-action-button--danger { @apply hover:bg-negative-bg hover:text-negative; }
+      .erp-action-button--view { @apply text-brand hover:text-brand; }
+      .erp-action-button--edit { @apply text-positive hover:text-positive; }
+      .erp-action-button--danger { @apply text-negative hover:bg-negative-bg hover:text-negative; }
+
+      .erp-table-footer { @apply flex flex-wrap items-center justify-between gap-3 border-t border-line px-1 pt-3.5; }
+      .erp-pagination-info { @apply m-0 text-[11.5px] text-muted; }
+      .erp-pagination { @apply flex flex-wrap items-center gap-1; }
+      .erp-pagination-button { @apply inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg px-2 text-[12px] font-semibold text-muted no-underline transition-colors hover:bg-active hover:text-ink; }
+      .erp-pagination-button.is-active { @apply bg-primary text-on-primary hover:bg-primary hover:text-on-primary; }
+      .erp-pagination-button[aria-disabled="true"] { @apply pointer-events-none opacity-40; }
 
       body.sidebar-collapsed .erp-sidebar { @apply w-[72px] px-3; }
       body.sidebar-collapsed .erp-nav-link { @apply justify-center px-0; }

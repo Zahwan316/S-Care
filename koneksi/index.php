@@ -1,6 +1,6 @@
 <?php
 
-$database_name = "PoinPrestasi";
+$database_name = "sistem_pencatatan_pelanggaran_prestasi";
 $host = "localhost";
 $username = "root";
 $password = "";
@@ -8,7 +8,6 @@ $password = "";
 $conn = mysqli_connect($host, $username, $password, $database_name);
 
 if(!$conn){
-    die("Koneksi error bosku ". mysqli_connect_error());
+    die("Koneksi error boskyu ". mysqli_connect_error());
 }
 
-echo "Koneksi berhasil";

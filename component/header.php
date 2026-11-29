@@ -1,5 +1,7 @@
 <?php
-  $r_name = $_SERVER['REQUEST_URI'];
+  $url =  "//{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
+  
+  
 ?>
 
 <header class="erp-header">
