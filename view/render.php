@@ -26,7 +26,7 @@ function render_layout(array $options = []): string
 {
     $root = dirname(__DIR__);
     $componentDir = $root . DIRECTORY_SEPARATOR . 'component' . DIRECTORY_SEPARATOR;
-    $layoutPath = $componentDir . 'layout.html';
+    $layoutPath = $componentDir . 'layout.php';
 
     if (!is_file($layoutPath)) {
         throw new RuntimeException('Layout tidak ditemukan.');

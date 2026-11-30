@@ -1,3 +1,8 @@
+<?php
+    
+
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -337,5 +342,8 @@
       });
     });
   </script>
+
+  <!-- SweetAlert2: tersedia sebagai Swal di semua halaman yang memakai layout ini. -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
 </html>

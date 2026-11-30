@@ -89,6 +89,12 @@ Atribut ini dipakai script di `layout.html`:
 | `data-dropdown-wrap` + `data-dropdown` | Dropdown (Import/Export, Filters, kebab, notifikasi, user) |
 | `data-expand` + `aria-controls` | Expand/collapse submenu navigasi |
 
+SweetAlert2 dimuat lewat CDN di `layout.html` dan `view/auth/login.php`. Pakai `Swal.fire({ ... })` di halaman mana pun yang memakai layout; contoh:
+
+```js
+Swal.fire({ title: 'Berhasil', icon: 'success' });
+```
+
 ## Design tokens
 
 Token berupa CSS variable di `layout.html`:

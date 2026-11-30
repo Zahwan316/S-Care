@@ -1,6 +1,6 @@
 <?php
     require __DIR__ . '/../../koneksi/index.php';
-    require __DIR__ . '/../../view/auth/index.php';
+    require __DIR__ . '/../../controller/access.php';
 
     $sql = "SELECT siswa.nis, siswa.nama_siswa, siswa.jenis_kelamin,
             siswa.alamat, siswa.total_poin_pelanggaran, siswa.total_poin_prestasi,
@@ -21,7 +21,7 @@
           <p class="erp-card-subtitle">Siswa yang terdaftar pada sekolah ini</p>
         </div>
         <div>
-            <button>Tambah Siswa</button>
+            <button class='erp-button'>Tambah Siswa</button>
         </div>
       </div>
     
@@ -48,7 +48,7 @@
             <tr>
               <td><?= $row['nis'] ?></td>
               <td><?= $row['nama_siswa'] ?></td>
-              <td><?= $row['jenis_kelamin'] ?></td>
+              <td class='capitalize'><?= $row['jenis_kelamin'] ?></td>
               <td><?= $row['alamat'] ?></td>
               <td><?= $row['nik_ortu'] ?></td>
               <td><?= $row['nama_kelas'] ?></td>
