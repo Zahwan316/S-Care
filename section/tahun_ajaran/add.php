@@ -1,3 +1,8 @@
+<?php
+    require __DIR__ . "/../controller/"
+    
+?>
+
 <section class="erp-card erp-table-card" aria-label="Tambah tahun ajaran">
   <div class="erp-card-header">
     <div>
