@@ -15,7 +15,7 @@
           <p class="erp-card-subtitle">Tahun ajaran pada sekolah ini</p>
         </div>
         <div>
-            <button class='erp-button'>Tambah Tahun Ajaran</button>
+            <button class='erp-button' href>Tambah Tahun Ajaran</button>
         </div>
       </div>
     
