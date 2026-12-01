@@ -15,7 +15,7 @@
           <p class="erp-card-subtitle">Jenis prestasi yang tersedia</p>
         </div>
         <div>
-            <button class='erp-button'>Tambah Jenis Prestasi</button>
+            <a href="?type=add"><button class='erp-button' data-success-toast="ditambahkan">Tambah Jenis Prestasi</button></a>
         </div>
       </div>
     
@@ -36,9 +36,9 @@
               <td><?= $row['poin_penghargaan'] ?></td>
               <td>
                 <div class="erp-action-cell">
-                  <a class="erp-action-button" href="#" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
-                  <a class="erp-action-button" href="#" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
-                  <a class="erp-action-button erp-action-button--danger" href="#" title="Hapus" aria-label="Hapus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <a class="erp-action-button" href="?type=show&id_prestasi=<?= (int) $row['id_prestasi'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <a class="erp-action-button" href="?type=edit&id_prestasi=<?= (int) $row['id_prestasi'] ?>" title="Edit" aria-label="Edit" data-success-toast="diedit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
+                  <a class="erp-action-button erp-action-button--danger" href="#" title="Hapus" aria-label="Hapus" data-confirm-delete><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
                 </div>
               </td>
             </tr>

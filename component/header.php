@@ -14,7 +14,7 @@
       <span class="erp-breadcrumb-separator"><svg class="erp-icon h-[13px] w-[13px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
       <a class="erp-breadcrumb-item" href="#">Home</a>
       <span class="erp-breadcrumb-separator"><svg class="erp-icon h-[13px] w-[13px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-right"></use></svg></span>
-      <span class="erp-breadcrumb-item is-current" aria-current="page"><?= $r_name; ?></span>
+      <span class="erp-breadcrumb-item is-current" aria-current="page"></span>
     </nav>
   </div>
 

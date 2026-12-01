@@ -345,5 +345,87 @@
 
   <!-- SweetAlert2: tersedia sebagai Swal di semua halaman yang memakai layout ini. -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    (function () {
+      const pesanToast = {
+        ditambahkan: 'Data berhasil ditambahkan',
+        diedit: 'Data berhasil diedit',
+        dihapus: 'Data berhasil dihapus',
+        added: 'Data berhasil ditambahkan',
+        edited: 'Data berhasil diedit',
+        deleted: 'Data berhasil dihapus',
+      };
+
+      function erpToast(status) {
+        if (typeof Swal === 'undefined') return;
+        const title = pesanToast[status] || 'Data berhasil disimpan';
+
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: title,
+          showConfirmButton: false,
+          timer: 3000,
+          timerProgressBar: true,
+          didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer);
+            toast.addEventListener('mouseleave', Swal.resumeTimer);
+          },
+        });
+      }
+
+      // Controller bisa redirect ke ?success=ditambahkan|diedit|dihapus.
+      const url = new URL(window.location.href);
+      const success = url.searchParams.get('success');
+      if (success && pesanToast[success]) {
+        erpToast(success);
+        url.searchParams.delete('success');
+        history.replaceState({}, '', url.toString());
+      }
+
+      document.addEventListener('click', function (event) {
+        const hapus = event.target.closest('[data-confirm-delete]');
+        if (hapus) {
+          if (typeof Swal === 'undefined') return;
+          event.preventDefault();
+
+          const baris = hapus.closest('tr');
+          const sel = baris && baris.querySelector('td');
+          const label = hapus.getAttribute('data-confirm-delete') || (sel ? sel.textContent.trim() : 'data ini');
+
+          Swal.fire({
+            title: 'Hapus data?',
+            text: 'Data "' + label + '" akan dihapus.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, hapus',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#dc2626',
+            reverseButtons: true,
+            focusCancel: true,
+          }).then((result) => {
+            if (!result.isConfirmed) return;
+
+            // Jika sudah ada endpoint hapus, isi data-delete-url di link.
+            const target = hapus.getAttribute('data-delete-url') || hapus.getAttribute('href');
+            if (target && target !== '#') {
+              window.location.href = target;
+              return;
+            }
+
+            // Fallback frontend saat controller hapus belum tersedia.
+            if (baris) baris.remove();
+            erpToast('dihapus');
+          });
+          return;
+        }
+
+        const trigger = event.target.closest('[data-success-toast]');
+        if (trigger) erpToast(trigger.getAttribute('data-success-toast'));
+      });
+    })();
+  </script>
 </body>
 </html>

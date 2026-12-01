@@ -2,7 +2,7 @@
     require __DIR__ . '/../../koneksi/index.php';
     require __DIR__ . '/../../controller/access.php';
 
-    $sql = "SELECT siswa.nis, siswa.nama_siswa, jenis_pelanggaraan.nama_pelanggaran,
+    $sql = "SELECT catat_pelanggaran.id_catat_pelanggaran, siswa.nis, siswa.nama_siswa, jenis_pelanggaraan.nama_pelanggaran,
             jenis_pelanggaraan.bobot_poin, guru.nama_guru AS pelapor,
             tahun_ajaran.tahun, catat_pelanggaran.tanggal_kejadian, catat_pelanggaran.kronologi
             FROM catat_pelanggaran
@@ -23,7 +23,7 @@
           <p class="erp-card-subtitle">Pelanggaran yang tercatat pada sekolah ini</p>
         </div>
         <div>
-            <button class='erp-button'>Tambah Pelanggaran</button>
+            <a href="?type=add"><button class='erp-button' data-success-toast="ditambahkan">Tambah Pelanggaran</button></a>
         </div>
       </div>
     
@@ -49,9 +49,9 @@
               <td><?= $row['kronologi'] ?></td>
               <td>
                 <div class="erp-action-cell">
-                  <a class="erp-action-button" href="#" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
-                  <a class="erp-action-button" href="#" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
-                  <a class="erp-action-button erp-action-button--danger" href="#" title="Hapus" aria-label="Hapus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <a class="erp-action-button" href="?type=show&id_catat_pelanggaran=<?= (int) $row['id_catat_pelanggaran'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <a class="erp-action-button" href="?type=edit&id_catat_pelanggaran=<?= (int) $row['id_catat_pelanggaran'] ?>" title="Edit" aria-label="Edit" data-success-toast="diedit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
+                  <a class="erp-action-button erp-action-button--danger" href="#" title="Hapus" aria-label="Hapus" data-confirm-delete><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
                 </div>
               </td>
             </tr>

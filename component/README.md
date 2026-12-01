@@ -1,21 +1,21 @@
 # ERP Layout Components (HTML + Tailwind)
 
-File layout di folder ini berupa **HTML + satu `header.php` untuk breadcrumb dinamis**. Styling memakai **Tailwind CSS** lewat CDN dan didefinisikan sebagai utility dengan `@apply` di dalam `layout.html`. Tidak ada build step dan tidak ada library chart.
+File layout di folder ini berupa **HTML + satu `header.php` untuk breadcrumb dinamis**. Styling memakai **Tailwind CSS** lewat CDN dan didefinisikan sebagai utility dengan `@apply` di dalam `layout.php`. Tidak ada build step dan tidak ada library chart.
 
 ## Files
 
 | File | Isi |
 | --- | --- |
-| `layout.html` | Shell lengkap + Tailwind config + token + SVG sprite + script interaksi. Punya placeholder `{{TITLE}}`, `{{SIDEBAR}}`, `{{HEADER}}`, `{{CONTENT}}` |
+| `layout.php` | Shell lengkap + Tailwind config + token + SVG sprite + script interaksi. Punya placeholder `{{TITLE}}`, `{{SIDEBAR}}`, `{{HEADER}}`, `{{CONTENT}}` |
 | `sidebar.html` | Sidebar 240px: brand, navigasi Business/Management, sub-item Accounting, user footer |
 | `header.php` | Header 64px: breadcrumb, search, task pill, theme toggle, notification |
 | `table.html` | Tabel HTML statis dengan kolom Aksi (lihat, edit, hapus) |
 | `section/accounts.html` | Isi halaman Accounts: heading, 3 KPI card, chart analytics, 2 invoice card |
 | `README.md` | Dokumentasi ini |
 
-Sprite ikon didefinisikan sekali di `layout.html`, lalu dipakai ulang dengan `<use href="#i-...">` di file HTML lain.
+Sprite ikon didefinisikan sekali di `layout.php`, lalu dipakai ulang dengan `<use href="#i-...">` di file HTML lain.
 
-> Tailwind dipakai lewat CDN agar langsung jalan tanpa build. Untuk production, bisa diganti dengan CSS Tailwind yang di-compile dan script CDN di `layout.html` dihapus.
+> Tailwind dipakai lewat CDN agar langsung jalan tanpa build. Untuk production, bisa diganti dengan CSS Tailwind yang di-compile dan script CDN di `layout.php` dihapus.
 
 ## Contoh halaman
 
@@ -31,7 +31,7 @@ echo render_layout([
 ]);
 ```
 
-`render.php` mengganti placeholder di `layout.html` dengan `sidebar.html`, `header.php`, dan file konten yang kamu pilih. Jadi konten tersebut otomatis berada di dalam `<main class="erp-content">`.
+`render.php` mengganti placeholder di `layout.php` dengan `sidebar.html`, `header.php`, dan file konten yang kamu pilih. Jadi konten tersebut otomatis berada di dalam `<main class="erp-content">`.
 
 Jalankan preview:
 
@@ -55,7 +55,7 @@ echo render_layout([
 ]);
 ```
 
-Kalau `content` tidak diisi, default-nya `section/accounts.html`. Untuk memakai potongan tertentu, salin saja bagian yang diinginkan dari `accounts.html` ke file kontenmu — semua class Tailwind sudah tersedia di `layout.html`.
+Kalau `content` tidak diisi, default-nya `section/accounts.html`. Untuk memakai potongan tertentu, salin saja bagian yang diinginkan dari `accounts.html` ke file kontenmu — semua class Tailwind sudah tersedia di `layout.php`.
 
 ## Komponen tabel
 
@@ -73,11 +73,11 @@ Kolom terakhir bernama **Aksi** dan berisi tiga tautan ikon: lihat (biru), edit 
 </td>
 ```
 
-Style tabel dan ikon (`#i-eye`, `#i-edit`, `#i-trash`) sudah tersedia di `layout.html`, jadi tidak perlu menambah CSS/JS lagi.
+Style tabel dan ikon (`#i-eye`, `#i-edit`, `#i-trash`) sudah tersedia di `layout.php`, jadi tidak perlu menambah CSS/JS lagi.
 
 ## Interaksi bawaan
 
-Atribut ini dipakai script di `layout.html`:
+Atribut ini dipakai script di `layout.php`:
 
 | Atribut | Fungsi |
 | --- | --- |
@@ -88,16 +88,21 @@ Atribut ini dipakai script di `layout.html`:
 | `data-segment-group` + `data-segment` | Segmented control (12 months / 30 days / 24 hours) |
 | `data-dropdown-wrap` + `data-dropdown` | Dropdown (Import/Export, Filters, kebab, notifikasi, user) |
 | `data-expand` + `aria-controls` | Expand/collapse submenu navigasi |
+| `data-confirm-delete` | Konfirmasi hapus dengan SweetAlert2; isi atribut opsional untuk nama data |
+| `data-delete-url` | Endpoint hapus; kalau kosong/`#`, baris tabel hanya dihapus di browser (fallback frontend) |
+| `data-success-toast="ditambahkan\|diedit\|dihapus"` | Memunculkan toast sukses |
 
-SweetAlert2 dimuat lewat CDN di `layout.html` dan `view/auth/login.php`. Pakai `Swal.fire({ ... })` di halaman mana pun yang memakai layout; contoh:
+SweetAlert2 dimuat lewat CDN di `layout.php` dan `view/auth/login.php`. Pakai `Swal.fire({ ... })` di halaman mana pun yang memakai layout; contoh:
 
 ```js
 Swal.fire({ title: 'Berhasil', icon: 'success' });
 ```
 
+Toast sukses juga muncul otomatis kalau halaman dibuka dengan `?success=ditambahkan`, `?success=diedit`, atau `?success=dihapus`. Controller cukup redirect ke URL tersebut setelah query berhasil.
+
 ## Design tokens
 
-Token berupa CSS variable di `layout.html`:
+Token berupa CSS variable di `layout.php`:
 
 ```css
 --erp-canvas: #F7F8FA;
