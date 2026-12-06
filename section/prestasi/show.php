@@ -1,4 +1,10 @@
-<?php $data = $data ?? []; ?>
+<?php
+    require __DIR__ . "/../../controller/prestasi.php";
+
+    $id_catat_prestasi = $_GET['id_catat_prestasi'];
+    $data = show($conn, $id_catat_prestasi);
+
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +12,7 @@
     <p class="erp-card-subtitle">Informasi data prestasi yang dipilih</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -29,16 +35,16 @@
             <td><?= htmlspecialchars((string) ($data['id_catat_prestasi'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>NIS</td>
-            <td><?= htmlspecialchars((string) ($data['nis'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Siswa</td>
+            <td><?= htmlspecialchars((string) ($data['nama_siswa'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>ID Prestasi</td>
-            <td><?= htmlspecialchars((string) ($data['id_prestasi'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Jenis Prestasi</td>
+            <td><?= htmlspecialchars((string) ($data['nama_prestasi'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>ID Tahun Ajaran</td>
-            <td><?= htmlspecialchars((string) ($data['id_tahun_ajar'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Tahun Ajaran</td>
+            <td><?= htmlspecialchars((string) ($data['tahun'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Keterangan</td>

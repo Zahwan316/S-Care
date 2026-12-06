@@ -1,4 +1,13 @@
-<?php $data = $data ?? []; ?>
+<?php
+    require __DIR__ . "/../../controller/jenis_prestasi.php";
+
+    $id_prestasi = $_GET['id_prestasi'];
+    $data = show($conn, $id_prestasi);
+
+    if(isset($_POST['submit_button'])){
+        update($conn, $_POST, $id_prestasi);
+    }
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +15,7 @@
     <p class="erp-card-subtitle">Ubah data Jenis Prestasi pada sekolah ini</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -22,7 +31,7 @@
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="id_prestasi">ID Prestasi</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="id_prestasi" name="id_prestasi" required placeholder="Masukkan ID" value="<?= htmlspecialchars((string) ($data['id_prestasi'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="id_prestasi" name="id_prestasi" required placeholder="Masukkan ID prestasi" value="<?= htmlspecialchars((string) ($data['id_prestasi'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" readonly>
       </div>
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="nama_prestasi">Nama Prestasi</label>
@@ -30,8 +39,8 @@
       </div>
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="tingkat">Tingkat</label>
-        <select class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" id="tingkat" name="tingkat" required>
-          <option value="" <?= (string) ($data['tingkat'] ?? '') === '' ? 'selected' : '' ?> disabled>Pilih tingkat</option>
+        <select data-search-select data-placeholder="Pilih tingkat" class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-primary" id="tingkat" name="tingkat" required>
+          <option value="" disabled <?= (string) ($data['tingkat'] ?? '') === '' ? 'selected' : '' ?>>Pilih tingkat</option>
           <option value="kota" <?= (string) ($data['tingkat'] ?? '') === 'kota' ? 'selected' : '' ?>>Kota</option>
           <option value="nasional" <?= (string) ($data['tingkat'] ?? '') === 'nasional' ? 'selected' : '' ?>>Nasional</option>
           <option value="internasional" <?= (string) ($data['tingkat'] ?? '') === 'internasional' ? 'selected' : '' ?>>Internasional</option>
@@ -45,7 +54,7 @@
 
     <div class="mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-5">
       <button class="erp-button erp-button--primary" type="submit" name="submit_button">Simpan Perubahan</button>
-      <a class="erp-button" href="">Batal</a>
+      <a class="erp-button" href="?type=index">Batal</a>
     </div>
   </form>
 </section>

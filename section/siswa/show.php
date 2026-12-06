@@ -1,4 +1,10 @@
-<?php $data = $data ?? []; ?>
+<?php
+    require __DIR__ . "/../../controller/siswa.php";
+
+    $nis = $_GET['nis'];
+    $data = show($conn, $nis);
+
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +12,7 @@
     <p class="erp-card-subtitle">Informasi data siswa yang dipilih</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -34,19 +40,19 @@
           </tr>
           <tr>
             <td>Jenis Kelamin</td>
-            <td><?= (((string) ($data['jenis_kelamin'] ?? '') === 'laki-laki' ? 'Laki-laki' : '') . ((string) ($data['jenis_kelamin'] ?? '') === 'perempuan' ? 'Perempuan' : '')) ?: '-' ?></td>
+            <td><?= htmlspecialchars((string) ($data['jenis_kelamin'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Alamat</td>
             <td><?= htmlspecialchars((string) ($data['alamat'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>NIK Orang Tua</td>
-            <td><?= htmlspecialchars((string) ($data['nik_ortu'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Orang Tua</td>
+            <td><?= htmlspecialchars((string) ($data['nama_ortu'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>ID Kelas</td>
-            <td><?= htmlspecialchars((string) ($data['id_kelas'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Kelas</td>
+            <td><?= htmlspecialchars((string) ($data['nama_kelas'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Total Poin Pelanggaran</td>

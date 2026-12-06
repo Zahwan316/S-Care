@@ -19,38 +19,38 @@
       <div class="erp-card-header">
         <div>
           <h2 class="erp-card-title font-bold">Prestasi</h2>
-          <p class="erp-card-subtitle">Prestasi yang dicatat pada sekolah ini</p>
+          <p class="erp-card-subtitle">Data prestasi pada sekolah ini</p>
         </div>
         <div>
-            <a href="?type=add"><button class='erp-button' data-success-toast="ditambahkan">Tambah Prestasi</button></a>
+            <a href="?type=add"><button class='erp-button'>Tambah Prestasi</button></a>
         </div>
       </div>
-    
+
       <div class="erp-table-wrap">
         <table class="erp-table">
           <thead>
             <tr>
                 <?php $i=0; while($i < count($header_table)): ?>
-                    <th scope="col"><?= $header_table[$i] ?></th>                
+                    <th scope="col"><?= $header_table[$i] ?></th>
                 <?php $i++; endwhile ?>
             </tr>
           </thead>
           <tbody>
-            <?php while($row = $result->fetch_assoc()): ?>  
+            <?php while($row = $result->fetch_assoc()): ?>
             <tr>
               <td><?= $row['nis'] ?></td>
               <td><?= $row['nama_siswa'] ?></td>
               <td><?= $row['nama_prestasi'] ?></td>
-              <td><?= $row['tingkat'] ?></td>
+              <td class='capitalize'><?= $row['tingkat'] ?></td>
               <td><?= $row['poin_penghargaan'] ?></td>
               <td><?= $row['tahun'] ?></td>
               <td><?= $row['tanggal_prestasi'] ?></td>
               <td><?= $row['keterangan'] ?></td>
               <td>
                 <div class="erp-action-cell">
-                  <a class="erp-action-button" href="?type=show&id_catat_prestasi=<?= (int) $row['id_catat_prestasi'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
-                  <a class="erp-action-button" href="?type=edit&id_catat_prestasi=<?= (int) $row['id_catat_prestasi'] ?>" title="Edit" aria-label="Edit" data-success-toast="diedit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
-                  <a class="erp-action-button erp-action-button--danger" href="#" title="Hapus" aria-label="Hapus" data-confirm-delete><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <a class="erp-action-button" href="?type=show&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <a class="erp-action-button" href="?type=edit&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
+                  <a class="erp-action-button erp-action-button--danger" href="?type=delete&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="?type=delete&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
                 </div>
               </td>
             </tr>

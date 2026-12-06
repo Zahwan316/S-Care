@@ -1,10 +1,21 @@
+<?php
+    require __DIR__ . '/../../controller/prestasi.php';
+    $resSiswa = getSiswa($conn);
+    $resJenisPrestasi = getJenisPrestasi($conn);
+    $resTahunAjaran = getTahunAjaran($conn);
+
+    if(isset($_POST['submit_button'])){
+        store($conn, $_POST);
+    }
+?>
+
 <div class="erp-page-heading">
   <div>
     <h1 class="erp-page-title">Tambah Prestasi</h1>
     <p class="erp-card-subtitle">Formulir data Prestasi</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -19,16 +30,31 @@
   <form action="" method="post" class="mt-6">
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
       <div>
-        <label class="mb-1.5 block text-[12px] font-semibold" for="nis">NIS</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="nis" name="nis" required placeholder="Masukkan NIS" value="">
+        <label class="mb-1.5 block text-[12px] font-semibold" for="nis">Siswa</label>
+        <select data-search-select data-placeholder="Pilih Siswa" class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-primary" id="nis" name="nis" required>
+            <option value="" selected disabled>Pilih Siswa</option>
+            <?php while($opt = mysqli_fetch_assoc($resSiswa)): ?>
+                <option value="<?= $opt['nis'] ?>" data-label="<?= htmlspecialchars((string) $opt['nama_siswa'], ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars((string) $opt['nis'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $opt['nama_siswa'], ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars((string) $opt['nis'], ENT_QUOTES, 'UTF-8') ?></option>
+            <?php endwhile ?>
+        </select>
       </div>
       <div>
-        <label class="mb-1.5 block text-[12px] font-semibold" for="id_prestasi">ID Prestasi</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="id_prestasi" name="id_prestasi" required placeholder="Masukkan ID prestasi" value="">
+        <label class="mb-1.5 block text-[12px] font-semibold" for="id_prestasi">Jenis Prestasi</label>
+        <select data-search-select data-placeholder="Pilih Jenis Prestasi" class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-primary" id="id_prestasi" name="id_prestasi" required>
+            <option value="" selected disabled>Pilih Jenis Prestasi</option>
+            <?php while($opt = mysqli_fetch_assoc($resJenisPrestasi)): ?>
+                <option value="<?= $opt['id_prestasi'] ?>" data-label="<?= htmlspecialchars((string) $opt['nama_prestasi'], ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars((string) $opt['id_prestasi'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $opt['nama_prestasi'], ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars((string) $opt['id_prestasi'], ENT_QUOTES, 'UTF-8') ?></option>
+            <?php endwhile ?>
+        </select>
       </div>
       <div>
-        <label class="mb-1.5 block text-[12px] font-semibold" for="id_tahun_ajar">ID Tahun Ajaran</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="id_tahun_ajar" name="id_tahun_ajar" required placeholder="Masukkan ID tahun ajaran" value="">
+        <label class="mb-1.5 block text-[12px] font-semibold" for="id_tahun_ajar">Tahun Ajaran</label>
+        <select data-search-select data-placeholder="Pilih Tahun Ajaran" class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-primary" id="id_tahun_ajar" name="id_tahun_ajar" required>
+            <option value="" selected disabled>Pilih Tahun Ajaran</option>
+            <?php while($opt = mysqli_fetch_assoc($resTahunAjaran)): ?>
+                <option value="<?= $opt['id_tahun'] ?>" data-label="<?= htmlspecialchars((string) ($opt['tahun'] . ' - Semester ' . $opt['semester']), ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars((string) $opt['id_tahun'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) ($opt['tahun'] . ' - Semester ' . $opt['semester']), ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars((string) $opt['id_tahun'], ENT_QUOTES, 'UTF-8') ?></option>
+            <?php endwhile ?>
+        </select>
       </div>
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="keterangan">Keterangan</label>
@@ -40,13 +66,13 @@
       </div>
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="tanggal_prestasi">Tanggal Prestasi</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="date" id="tanggal_prestasi" name="tanggal_prestasi" required value="">
+        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="date" id="tanggal_prestasi" name="tanggal_prestasi" required placeholder="" value="">
       </div>
     </div>
 
     <div class="mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-5">
       <button class="erp-button erp-button--primary" type="submit" name="submit_button">Simpan</button>
-      <a class="erp-button" href="">Batal</a>
+      <a class="erp-button" href="?type=index">Batal</a>
     </div>
   </form>
 </section>

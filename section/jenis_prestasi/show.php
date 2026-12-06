@@ -1,4 +1,10 @@
-<?php $data = $data ?? []; ?>
+<?php
+    require __DIR__ . "/../../controller/jenis_prestasi.php";
+
+    $id_prestasi = $_GET['id_prestasi'];
+    $data = show($conn, $id_prestasi);
+
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +12,7 @@
     <p class="erp-card-subtitle">Informasi data jenis prestasi yang dipilih</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -34,7 +40,7 @@
           </tr>
           <tr>
             <td>Tingkat</td>
-            <td><?= (((string) ($data['tingkat'] ?? '') === 'kota' ? 'Kota' : '') . ((string) ($data['tingkat'] ?? '') === 'nasional' ? 'Nasional' : '') . ((string) ($data['tingkat'] ?? '') === 'internasional' ? 'Internasional' : '')) ?: '-' ?></td>
+            <td><?= htmlspecialchars((string) ($data['tingkat'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Poin Penghargaan</td>

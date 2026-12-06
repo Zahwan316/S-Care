@@ -1,10 +1,18 @@
+<?php
+    require __DIR__ . '/../../controller/kategori_pelanggaran.php';
+
+    if(isset($_POST['submit_button'])){
+        store($conn, $_POST);
+    }
+?>
+
 <div class="erp-page-heading">
   <div>
     <h1 class="erp-page-title">Tambah Kategori Pelanggaran</h1>
     <p class="erp-card-subtitle">Formulir data Kategori Pelanggaran</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -30,7 +38,7 @@
 
     <div class="mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-5">
       <button class="erp-button erp-button--primary" type="submit" name="submit_button">Simpan</button>
-      <a class="erp-button" href="">Batal</a>
+      <a class="erp-button" href="?type=index">Batal</a>
     </div>
   </form>
 </section>

@@ -1,4 +1,10 @@
-<?php $data = $data ?? []; ?>
+<?php
+    require __DIR__ . "/../../controller/user.php";
+
+    $id_user = $_GET['id_user'];
+    $data = show($conn, $id_user);
+
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +12,7 @@
     <p class="erp-card-subtitle">Informasi data user yang dipilih</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -37,12 +43,8 @@
             <td><?= htmlspecialchars((string) ($data['email'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>Password</td>
-            <td><?= ($data['password'] ?? '') !== '' ? '••••••••' : '-' ?></td>
-          </tr>
-          <tr>
             <td>Role</td>
-            <td><?= (((string) ($data['role'] ?? '') === 'admin' ? 'Admin' : '') . ((string) ($data['role'] ?? '') === 'guru' ? 'Guru' : '') . ((string) ($data['role'] ?? '') === 'orang_tua' ? 'Orang Tua' : '')) ?: '-' ?></td>
+            <td><?= htmlspecialchars((string) ($data['role'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Dibuat</td>

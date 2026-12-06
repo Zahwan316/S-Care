@@ -1,4 +1,10 @@
-<?php $data = $data ?? []; ?>
+<?php
+    require __DIR__ . "/../../controller/tindak_lanjut.php";
+
+    $id_tindak_lanjut = $_GET['id_tindak_lanjut'];
+    $data = show($conn, $id_tindak_lanjut);
+
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +12,7 @@
     <p class="erp-card-subtitle">Informasi data tindak lanjut yang dipilih</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -29,16 +35,16 @@
             <td><?= htmlspecialchars((string) ($data['id_tindak_lanjut'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>NIP Guru BK</td>
-            <td><?= htmlspecialchars((string) ($data['nip_guru_bk'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Guru BK</td>
+            <td><?= htmlspecialchars((string) ($data['guru_bk'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>NIS</td>
-            <td><?= htmlspecialchars((string) ($data['nis'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Siswa</td>
+            <td><?= htmlspecialchars((string) ($data['nama_siswa'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>ID Sanksi</td>
-            <td><?= htmlspecialchars((string) ($data['id_sanksi'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Sanksi</td>
+            <td><?= htmlspecialchars((string) ($data['tindakan_sanksi'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Tanggal Panggilan</td>
@@ -50,7 +56,7 @@
           </tr>
           <tr>
             <td>Status Selesai</td>
-            <td><?= (((string) ($data['status_selesai'] ?? '') === 'belum' ? 'Belum' : '') . ((string) ($data['status_selesai'] ?? '') === 'selesai' ? 'Selesai' : '')) ?: '-' ?></td>
+            <td><?= htmlspecialchars((string) ($data['status_selesai'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Dibuat</td>

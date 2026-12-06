@@ -2,13 +2,6 @@
     require __DIR__ . '/../../koneksi/index.php';
     require __DIR__ . '/../../controller/access.php';
 
-    // Hapus data di file ini saja, lalu redirect agar toast ?success=dihapus muncul.
-    if (isset($_GET['delete_id'])) {
-        $deleted_id = $_GET['delete_id'];
-        header("location:?type=delete&id_tahun=$deleted_id");
-        exit;
-    }
-
     $sql = "SELECT * FROM tahun_ajaran;";
     $result = mysqli_query($conn, $sql);
     $header_table = ['Tahun', 'Status Aktif', 'Semester',  'Aksi'];
@@ -23,7 +16,7 @@
         </div>
         <div>
             <a href="?type=add">
-                <button class='erp-button' data-success-toast="ditambahkan" href="">Tambah Tahun Ajaran</button>            
+                <button class='erp-button'>Tambah Tahun Ajaran</button>            
             </a>
         </div>
       </div>
@@ -34,15 +27,6 @@
             <tr>
                 <?php $i=0; while($i < count($header_table)): ?>
                     <th scope="col"><?= $header_table[$i] ?></th>
-                    <!--<th scope="col">NIS</th>
-                    <th scope="col">Nama Siswa</th>
-                    <th scope="col">Jenis Kelamin</th>
-                    <th scope="col">Alamat</th>
-                    <th scope="col">NIK Ortu</th>
-                    <th scope="col">Nama Kelas</th>
-                    <th scope="col">Total Poin Pelanggaran</th>
-                    <th scope="col">Total Poin Prestasi</th>
-                    <th scope="col" >Aksi</th>-->
                 <?php $i++; endwhile ?>
             </tr>
           </thead>
@@ -54,9 +38,9 @@
               <td><?= $row['semester'] ?></td>          
               <td>
                 <div class="erp-action-cell">
-                  <a class="erp-action-button" href="?type=show&id_tahun=<?= (int) $row['id_tahun'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
-                  <a class="erp-action-button" href="?type=edit&id_tahun=<?=$row['id_tahun']?>" title="Edit" aria-label="Edit" data-success-toast="diedit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
-                  <a class="erp-action-button erp-action-button--danger" href="/view/tahun_ajaran.php?type=index&delete_id=<?= (int) $row['id_tahun'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="/view/tahun_ajaran.php?type=index&delete_id=<?= (int) $row['id_tahun'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <a class="erp-action-button" href="?type=show&id_tahun=<?= $row['id_tahun'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <a class="erp-action-button" href="?type=edit&id_tahun=<?= $row['id_tahun'] ?>" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
+                  <a class="erp-action-button erp-action-button--danger" href="?type=delete&id_tahun=<?= $row['id_tahun'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="?type=delete&id_tahun=<?= $row['id_tahun'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
                 </div>
               </td>
             </tr>

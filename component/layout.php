@@ -1,6 +1,6 @@
 <?php
     require __DIR__ . '/../../controller/access.php';
-
+    require __DIR__ / '/../../controller/auth.php'
 ?>
 
 <!DOCTYPE html>
@@ -111,7 +111,7 @@
 
       .erp-user-wrap { @apply block w-full; }
       .erp-user { @apply flex w-full cursor-pointer items-center gap-2.5 border-t border-line bg-transparent px-1.5 pt-3.5 text-left; }
-      .erp-avatar { @apply inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-pink via-purple to-brand text-[11px] font-bold text-white; }
+      .erp-avatar { @apply inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-blue-600 to-brand text-[11px] font-bold text-white; }
       .erp-user-meta { @apply flex min-w-0 flex-1 flex-col leading-[1.3]; }
       .erp-user-name { @apply whitespace-nowrap text-[12.5px] font-bold; }
       .erp-user-email { @apply truncate text-[11px] text-muted; }
@@ -346,6 +346,144 @@
   <!-- SweetAlert2: tersedia sebagai Swal di semua halaman yang memakai layout ini. -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+  <!-- Searchable select untuk input FK (data banyak). -->
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/css/tom-select.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.4.3/dist/js/tom-select.complete.min.js"></script>
+  <style>
+    .ts-wrapper { font-size: 13px; width: 100%; }
+    .ts-wrapper .ts-control {
+      min-height: 2.5rem;
+      border-radius: 0.625rem;
+      border: 1px solid var(--erp-border);
+      background: var(--erp-surface);
+      color: var(--erp-text);
+      padding: 0.45rem 2.25rem 0.45rem 0.75rem;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+    }
+    .ts-wrapper.single .ts-control { background-image: none; }
+    .ts-wrapper.single .ts-control::after {
+      content: '';
+      position: absolute;
+      right: 0.85rem;
+      top: 50%;
+      width: 0.45rem;
+      height: 0.45rem;
+      margin-top: -0.3rem;
+      border-right: 2px solid var(--erp-muted);
+      border-bottom: 2px solid var(--erp-muted);
+      transform: rotate(45deg);
+      pointer-events: none;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .ts-wrapper.single.dropdown-active .ts-control::after {
+      transform: rotate(-135deg);
+      margin-top: -0.1rem;
+      border-color: var(--erp-text);
+    }
+    .ts-wrapper.focus .ts-control,
+    .ts-wrapper .ts-control:focus,
+    .ts-wrapper.dropdown-active .ts-control {
+      border-color: var(--erp-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--erp-primary) 10%, transparent);
+    }
+    .ts-wrapper:hover:not(.disabled):not(.focus) .ts-control {
+      border-color: color-mix(in srgb, var(--erp-primary) 28%, var(--erp-border));
+    }
+    .ts-wrapper .ts-control .item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+      max-width: 100%;
+      color: var(--erp-text);
+    }
+    .ts-wrapper .ts-control input {
+      color: var(--erp-text);
+      font-size: 13px;
+      min-width: 4rem;
+    }
+    .ts-wrapper .ts-control input::placeholder { color: var(--erp-muted); }
+    .ts-wrapper.is-invalid .ts-control {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+    }
+    .ts-dropdown {
+      margin-top: 0.35rem;
+      border: 1px solid var(--erp-border);
+      border-radius: 0.75rem;
+      background: var(--erp-surface);
+      color: var(--erp-text);
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(17, 19, 21, 0.10), 0 2px 6px rgba(17, 19, 21, 0.04);
+      z-index: 60;
+    }
+    .ts-dropdown .ts-dropdown-content { padding: 0.25rem; max-height: 280px; }
+    .ts-dropdown .option {
+      padding: 0.6rem 0.7rem;
+      border-radius: 0.5rem;
+      font-size: 13px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    .ts-dropdown .option + .option { margin-top: 1px; }
+    .ts-dropdown .option:hover,
+    .ts-dropdown .active {
+      background: var(--erp-active);
+      color: var(--erp-text);
+    }
+    .ts-dropdown .no-results {
+      padding: 0.75rem 0.7rem;
+      color: var(--erp-muted);
+      font-size: 12px;
+    }
+    .ts-dropdown .dropdown-input-wrap { padding: 0.35rem 0.35rem 0.2rem; }
+    .ts-dropdown .dropdown-input {
+      width: 100%;
+      border: 1px solid var(--erp-border);
+      border-radius: 0.5rem;
+      padding: 0.55rem 0.7rem;
+      font-size: 12px;
+      color: var(--erp-text);
+      background: var(--erp-canvas);
+      outline: none;
+    }
+    .ts-dropdown .dropdown-input:focus {
+      border-color: var(--erp-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--erp-primary) 10%, transparent);
+    }
+    .ts-opt {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .ts-opt-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+      color: var(--erp-text);
+    }
+    .ts-opt-id {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--erp-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+    .ts-dropdown .active .ts-opt-id,
+    .ts-dropdown .option:hover .ts-opt-id { color: var(--erp-muted); }
+    .ts-wrapper.disabled .ts-control,
+    .ts-wrapper.disabled .ts-control * { cursor: default !important; }
+  </style>
+
   <script>
     (function () {
       const pesanToast = {
@@ -383,6 +521,132 @@
         erpToast(success);
         url.searchParams.delete('success');
         history.replaceState({}, '', url.toString());
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function parseOptionMeta(text, el) {
+        var raw = String(text || '').trim();
+        var label = (el && el.getAttribute('data-label')) || raw;
+        var id = (el && el.getAttribute('data-id')) || '';
+        if (!id) {
+          var parts = raw.split(' - ');
+          if (parts.length > 1) {
+            id = parts.pop().trim();
+            label = parts.join(' - ').trim();
+          }
+        }
+        return { label: label, id: id };
+      }
+
+      function renderOptionRow(data, escape) {
+        var meta = parseOptionMeta(data.text, null);
+        // TomSelect passes escaped text in data.text sometimes; use raw stored values when present.
+        if (data.label || data.metaId) {
+          meta = { label: data.label || data.text, id: data.metaId || '' };
+        } else {
+          meta = parseOptionMeta(data.text, null);
+        }
+        var label = escape(meta.label);
+        var id = meta.id ? '<span class="ts-opt-id">' + escape(meta.id) + '</span>' : '';
+        return '<div class="ts-opt"><span class="ts-opt-label">' + label + '</span>' + id + '</div>';
+      }
+
+      function initSearchSelect() {
+        if (typeof TomSelect === 'undefined') return;
+        document.querySelectorAll('select[data-search-select]').forEach(function (el) {
+          if (el.tomselect) return;
+          var placeholder = el.getAttribute('data-placeholder') || 'Cari...';
+          var isRequired = el.hasAttribute('required');
+          if (isRequired) {
+            el.required = false;
+            el.dataset.tsRequired = '1';
+          }
+
+          // Enrich option data from data-label/data-id attributes for rendering/search.
+          Array.prototype.forEach.call(el.options, function (opt) {
+            if (!opt.value) return;
+            var meta = parseOptionMeta(opt.textContent, opt);
+            opt.dataset.label = meta.label;
+            opt.dataset.id = meta.id;
+          });
+
+          var ts = new TomSelect(el, {
+            create: false,
+            allowEmptyOption: true,
+            placeholder: placeholder,
+            searchField: ['text', 'label', 'metaId'],
+            sortField: [{field: 'label', direction: 'asc'}],
+            maxOptions: 500,
+            plugins: ['dropdown_input'],
+            render: {
+              option: function (data, escape) {
+                var label = data.label || parseOptionMeta(data.text, null).label;
+                var id = data.metaId || parseOptionMeta(data.text, null).id;
+                var out = '<div class="ts-opt"><span class="ts-opt-label">' + escape(label) + '</span>';
+                if (id) out += '<span class="ts-opt-id">' + escape(id) + '</span>';
+                out += '</div>';
+                return out;
+              },
+              item: function (data, escape) {
+                var label = data.label || parseOptionMeta(data.text, null).label;
+                var id = data.metaId || parseOptionMeta(data.text, null).id;
+                var out = '<div class="ts-opt"><span class="ts-opt-label">' + escape(label) + '</span>';
+                if (id) out += '<span class="ts-opt-id">' + escape(id) + '</span>';
+                out += '</div>';
+                return out;
+              },
+              no_results: function (data, escape) {
+                return '<div class="no-results">Tidak ada hasil untuk "' + escape(data.input) + '"</div>';
+              }
+            },
+            onInitialize: function () {
+              var self = this;
+              // Ensure TomSelect internal option data carries our metadata.
+              Object.keys(self.options).forEach(function (key) {
+                var opt = self.options[key];
+                var meta = parseOptionMeta(opt.text, null);
+                opt.label = opt.label || meta.label;
+                opt.metaId = opt.metaId || meta.id;
+              });
+            }
+          });
+
+          if (isRequired) {
+            var sync = function () {
+              ts.wrapper.classList.toggle('is-invalid', !el.value);
+            };
+            ts.on('change', sync);
+            var form = el.closest('form');
+            if (form && !form.dataset.tsRequiredBound) {
+              form.dataset.tsRequiredBound = '1';
+              form.addEventListener('submit', function (e) {
+                var invalid = null;
+                form.querySelectorAll('select[data-search-select][data-ts-required="1"]').forEach(function (s) {
+                  if (!invalid && !s.value) invalid = s;
+                });
+                if (invalid && invalid.tomselect) {
+                  e.preventDefault();
+                  invalid.tomselect.focus();
+                  invalid.tomselect.wrapper.classList.add('is-invalid');
+                }
+              });
+            }
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSearchSelect);
+      } else {
+        initSearchSelect();
       }
 
       document.addEventListener('click', function (event) {

@@ -1,10 +1,18 @@
+<?php
+    require __DIR__ . '/../../controller/jenis_sanksi.php';
+
+    if(isset($_POST['submit_button'])){
+        store($conn, $_POST);
+    }
+?>
+
 <div class="erp-page-heading">
   <div>
     <h1 class="erp-page-title">Tambah Jenis Sanksi</h1>
     <p class="erp-card-subtitle">Formulir data Jenis Sanksi</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -20,7 +28,7 @@
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="id_sanksi">ID Sanksi</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="id_sanksi" name="id_sanksi" required placeholder="Masukkan ID" value="">
+        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="id_sanksi" name="id_sanksi" required placeholder="Masukkan ID sanksi" value="">
       </div>
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="tindakan_sanksi">Tindakan Sanksi</label>
@@ -38,7 +46,7 @@
 
     <div class="mt-6 flex flex-wrap items-center gap-2.5 border-t border-line pt-5">
       <button class="erp-button erp-button--primary" type="submit" name="submit_button">Simpan</button>
-      <a class="erp-button" href="">Batal</a>
+      <a class="erp-button" href="?type=index">Batal</a>
     </div>
   </form>
 </section>

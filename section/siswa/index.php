@@ -7,44 +7,37 @@
             kelas.nama_kelas, orang_tua.nama_ortu, siswa.nik_ortu
             FROM siswa 
             INNER JOIN orang_tua ON siswa.nik_ortu = orang_tua.nik
-            INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas;
+            INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas
+            ORDER BY siswa.created_at ASC
+            ;
             ";
     $result = mysqli_query($conn, $sql);
-    $header_table = ['NIS', 'Nama Siswa', 'Jenis Kelamin', 'Alamat', 'NIK Ortu', 'Kelas','Total Poin Pelanggaran', 'Total Poin Prestasi', 'Aksi'];
+    $header_table = ['NIS', 'Nama Siswa', 'Jenis Kelamin', 'Alamat', 'NIK Ortu', 'Kelas', 'Total Poin Pelanggaran', 'Total Poin Prestasi', 'Aksi'];
 ?>
 
 
-    <section class="erp-card erp-table-card" aria-label="Daftar akun">
+    <section class="erp-card erp-table-card" aria-label="Siswa">
       <div class="erp-card-header">
         <div>
-          <h2 class="erp-card-title font-bold">Daftar Siswa</h2>
-          <p class="erp-card-subtitle">Siswa yang terdaftar pada sekolah ini</p>
+          <h2 class="erp-card-title font-bold">Siswa</h2>
+          <p class="erp-card-subtitle">Data siswa pada sekolah ini</p>
         </div>
         <div>
-            <a href="?type=add"><button class='erp-button' data-success-toast="ditambahkan">Tambah Siswa</button></a>
+            <a href="?type=add"><button class='erp-button'>Tambah Siswa</button></a>
         </div>
       </div>
-    
+
       <div class="erp-table-wrap">
         <table class="erp-table">
           <thead>
             <tr>
                 <?php $i=0; while($i < count($header_table)): ?>
                     <th scope="col"><?= $header_table[$i] ?></th>
-                    <!--<th scope="col">NIS</th>
-                    <th scope="col">Nama Siswa</th>
-                    <th scope="col">Jenis Kelamin</th>
-                    <th scope="col">Alamat</th>
-                    <th scope="col">NIK Ortu</th>
-                    <th scope="col">Nama Kelas</th>
-                    <th scope="col">Total Poin Pelanggaran</th>
-                    <th scope="col">Total Poin Prestasi</th>
-                    <th scope="col" >Aksi</th>-->
                 <?php $i++; endwhile ?>
             </tr>
           </thead>
           <tbody>
-            <?php while($row = $result->fetch_assoc()): ?>  
+            <?php while($row = $result->fetch_assoc()): ?>
             <tr>
               <td><?= $row['nis'] ?></td>
               <td><?= $row['nama_siswa'] ?></td>
@@ -56,9 +49,9 @@
               <td><?= $row['total_poin_prestasi'] ?></td>
               <td>
                 <div class="erp-action-cell">
-                  <a class="erp-action-button" href="?type=show&nis=<?= (int) $row['nis'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
-                  <a class="erp-action-button" href="?type=edit&nis=<?= (int) $row['nis'] ?>" title="Edit" aria-label="Edit" data-success-toast="diedit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
-                  <a class="erp-action-button erp-action-button--danger" href="#" title="Hapus" aria-label="Hapus" data-confirm-delete><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <a class="erp-action-button" href="?type=show&nis=<?= $row['nis'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <a class="erp-action-button" href="?type=edit&nis=<?= $row['nis'] ?>" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
+                  <a class="erp-action-button erp-action-button--danger" href="?type=delete&nis=<?= $row['nis'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="?type=delete&nis=<?= $row['nis'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
                 </div>
               </td>
             </tr>

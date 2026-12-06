@@ -41,7 +41,7 @@ function render_layout(array $options = []): string
 
     return strtr(file_get_contents($layoutPath), [
         '{{TITLE}}'   => htmlspecialchars($options['title'] ?? 'Accounts · ERP Software', ENT_QUOTES, 'UTF-8'),
-        '{{SIDEBAR}}' => erp_render_partial($componentDir . 'sidebar.html'),
+        '{{SIDEBAR}}' => erp_render_partial($componentDir . 'sidebar.php'),
         '{{HEADER}}'  => erp_render_partial($componentDir . 'header.php'),
         '{{CONTENT}}' => $content,
     ]);

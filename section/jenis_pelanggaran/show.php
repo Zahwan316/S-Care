@@ -1,4 +1,10 @@
-<?php $data = $data ?? []; ?>
+<?php
+    require __DIR__ . "/../../controller/jenis_pelanggaran.php";
+
+    $id_pelanggaran = $_GET['id_pelanggaran'];
+    $data = show($conn, $id_pelanggaran);
+
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +12,7 @@
     <p class="erp-card-subtitle">Informasi data jenis pelanggaran yang dipilih</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="?type=index">Kembali</a>
   </div>
 </div>
 
@@ -29,8 +35,8 @@
             <td><?= htmlspecialchars((string) ($data['id_pelanggaran'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>ID Kategori</td>
-            <td><?= htmlspecialchars((string) ($data['id_kategori'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Kategori</td>
+            <td><?= htmlspecialchars((string) ($data['nama_kategori'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Bobot Poin</td>

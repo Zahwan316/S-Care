@@ -20,24 +20,24 @@
       <div class="erp-card-header">
         <div>
           <h2 class="erp-card-title font-bold">Tindak Lanjut</h2>
-          <p class="erp-card-subtitle">Tindak lanjut bimbingan konseling</p>
+          <p class="erp-card-subtitle">Data tindak lanjut pada sekolah ini</p>
         </div>
         <div>
-            <a href="?type=add"><button class='erp-button' data-success-toast="ditambahkan">Tambah Tindak Lanjut</button></a>
+            <a href="?type=add"><button class='erp-button'>Tambah Tindak Lanjut</button></a>
         </div>
       </div>
-    
+
       <div class="erp-table-wrap">
         <table class="erp-table">
           <thead>
             <tr>
                 <?php $i=0; while($i < count($header_table)): ?>
-                    <th scope="col"><?= $header_table[$i] ?></th>                
+                    <th scope="col"><?= $header_table[$i] ?></th>
                 <?php $i++; endwhile ?>
             </tr>
           </thead>
           <tbody>
-            <?php while($row = $result->fetch_assoc()): ?>  
+            <?php while($row = $result->fetch_assoc()): ?>
             <tr>
               <td><?= $row['id_tindak_lanjut'] ?></td>
               <td><?= $row['nis'] ?></td>
@@ -49,9 +49,9 @@
               <td><?= $row['status_selesai'] ?></td>
               <td>
                 <div class="erp-action-cell">
-                  <a class="erp-action-button" href="?type=show&id_tindak_lanjut=<?= urlencode((string) $row['id_tindak_lanjut']) ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
-                  <a class="erp-action-button" href="?type=edit&id_tindak_lanjut=<?= urlencode((string) $row['id_tindak_lanjut']) ?>" title="Edit" aria-label="Edit" data-success-toast="diedit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
-                  <a class="erp-action-button erp-action-button--danger" href="#" title="Hapus" aria-label="Hapus" data-confirm-delete><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <a class="erp-action-button" href="?type=show&id_tindak_lanjut=<?= $row['id_tindak_lanjut'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <a class="erp-action-button" href="?type=edit&id_tindak_lanjut=<?= $row['id_tindak_lanjut'] ?>" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
+                  <a class="erp-action-button erp-action-button--danger" href="?type=delete&id_tindak_lanjut=<?= $row['id_tindak_lanjut'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="?type=delete&id_tindak_lanjut=<?= $row['id_tindak_lanjut'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
                 </div>
               </td>
             </tr>

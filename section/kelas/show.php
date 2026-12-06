@@ -1,4 +1,10 @@
-<?php $data = $data ?? []; ?>
+<?php 
+    require __DIR__ . "/../../controller/kelas.php";
+    
+    $id_kelas = $_GET['id_kelas'];
+    $data = show($conn, $id_kelas);
+    
+?>
 
 <div class="erp-page-heading">
   <div>
@@ -6,7 +12,7 @@
     <p class="erp-card-subtitle">Informasi data kelas yang dipilih</p>
   </div>
   <div class="erp-page-actions">
-    <a class="erp-button" href="">Kembali</a>
+    <a class="erp-button" href="/view/kelas.php">Kembali</a>
   </div>
 </div>
 
@@ -29,8 +35,8 @@
             <td><?= htmlspecialchars((string) ($data['id_kelas'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>ID Jurusan</td>
-            <td><?= htmlspecialchars((string) ($data['id_jurusan'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Jurusan</td>
+            <td><?= htmlspecialchars((string) ($data['nama_jurusan'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Nama Kelas</td>
@@ -41,8 +47,8 @@
             <td><?= htmlspecialchars((string) ($data['tingkat'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>ID Wali Kelas</td>
-            <td><?= htmlspecialchars((string) ($data['id_wali_kelas'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Wali Kelas</td>
+            <td><?= htmlspecialchars((string) ($data['nama_guru'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
             <td>Dibuat</td>
