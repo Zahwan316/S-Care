@@ -39,6 +39,39 @@ function getTahunAjaran($conn){
     return $query;
 }
 
+function uploadBuktiFoto($file, $old = ''){
+    if(!isset($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE){
+        return $old;
+    }
+    if(($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK){
+        return $old;
+    }
+
+    $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if(!in_array($ext, $allowed)){
+        return $old;
+    }
+
+    $dir = __DIR__ . '/../uploads/pelanggaran/';
+    if(!is_dir($dir)){
+        mkdir($dir, 0777, true);
+    }
+
+    $name = 'pelanggaran_' . date('YmdHis') . '_' . uniqid() . '.' . $ext;
+    if(move_uploaded_file($file['tmp_name'], $dir . $name)){
+        if($old && strpos($old, '/uploads/pelanggaran/') === 0){
+            $oldPath = __DIR__ . '/..' . $old;
+            if(is_file($oldPath)){
+                @unlink($oldPath);
+            }
+        }
+        return '/uploads/pelanggaran/' . $name;
+    }
+
+    return $old;
+}
+
 function store($conn, $data){
         [
             
@@ -47,9 +80,16 @@ function store($conn, $data){
             'nip_pelapor' => $nip_pelapor,
             'id_tahun_ajaran' => $id_tahun_ajaran,
             'kronologi' => $kronologi,
-            'url_bukti_foto' => $url_bukti_foto,
             'tanggal_kejadian' => $tanggal_kejadian,
         ] = $data;
+        $url_input = trim($data['url_bukti_foto'] ?? '');
+        $url_bukti_foto = '';
+        if(isset($_FILES['file_bukti_foto']) && ($_FILES['file_bukti_foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE){
+            $url_bukti_foto = uploadBuktiFoto($_FILES['file_bukti_foto'], '');
+        }
+        if($url_bukti_foto === ''){
+            $url_bukti_foto = $url_input;
+        }
 
         $sql = "INSERT INTO catat_pelanggaran (nis, id_pelanggaran, nip_pelapor, id_tahun_ajaran, kronologi, url_bukti_foto, tanggal_kejadian) VALUES ( '$nis', '$id_pelanggaran', '$nip_pelapor', '$id_tahun_ajaran', '$kronologi', '$url_bukti_foto', '$tanggal_kejadian')";
         //fetch data pelanggaran
@@ -80,14 +120,21 @@ function store($conn, $data){
             'nip_pelapor' => $nip_pelapor,
             'id_tahun_ajaran' => $id_tahun_ajaran,
             'kronologi' => $kronologi,
-            'url_bukti_foto' => $url_bukti_foto,
             'tanggal_kejadian' => $tanggal_kejadian,
         ] = $data;
 
         // ambil data lama untuk hitung selisih poin
-        $old = mysqli_fetch_assoc(mysqli_query($conn, "SELECT nis, id_pelanggaran FROM ". TABLE_NAME ." WHERE id_catat_pelanggaran = $id"));
+        $old = mysqli_fetch_assoc(mysqli_query($conn, "SELECT nis, id_pelanggaran, url_bukti_foto FROM ". TABLE_NAME ." WHERE id_catat_pelanggaran = $id"));
         $old_pelanggaran = mysqli_fetch_assoc(mysqli_query($conn, "SELECT bobot_poin from jenis_pelanggaraan WHERE id_pelanggaran = " . $old['id_pelanggaran']));
         $new_pelanggaran = mysqli_fetch_assoc(mysqli_query($conn, "SELECT bobot_poin from jenis_pelanggaraan WHERE id_pelanggaran = $id_pelanggaran"));
+        $url_input = trim($data['url_bukti_foto'] ?? ($old['url_bukti_foto'] ?? ''));
+        $url_bukti_foto = $old['url_bukti_foto'] ?? '';
+        if(isset($_FILES['file_bukti_foto']) && ($_FILES['file_bukti_foto']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE){
+            $uploaded = uploadBuktiFoto($_FILES['file_bukti_foto'], $old['url_bukti_foto'] ?? '');
+            $url_bukti_foto = $uploaded;
+        } else {
+            $url_bukti_foto = $url_input;
+        }
 
         $sql = "UPDATE ". TABLE_NAME . " SET nis = '$nis', id_pelanggaran = '$id_pelanggaran', nip_pelapor = '$nip_pelapor', id_tahun_ajaran = '$id_tahun_ajaran', kronologi = '$kronologi', url_bukti_foto = '$url_bukti_foto', tanggal_kejadian = '$tanggal_kejadian' WHERE id_catat_pelanggaran = $id";
 

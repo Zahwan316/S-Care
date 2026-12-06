@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  <form action="" method="post" class="mt-6">
+  <form action="" method="post" enctype="multipart/form-data" class="mt-6">
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="nis">Siswa</label>
@@ -57,16 +57,23 @@
         </select>
       </div>
       <div>
+        <label class="mb-1.5 block text-[12px] font-semibold" for="tanggal_prestasi">Tanggal Prestasi</label>
+        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="date" id="tanggal_prestasi" name="tanggal_prestasi" required value="">
+      </div>
+      <div class="md:col-span-2">
         <label class="mb-1.5 block text-[12px] font-semibold" for="keterangan">Keterangan</label>
         <textarea class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" id="keterangan" name="keterangan" required placeholder="Masukkan keterangan" rows="3"></textarea>
       </div>
       <div>
-        <label class="mb-1.5 block text-[12px] font-semibold" for="url_sertifikat">URL Sertifikat</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="text" id="url_sertifikat" name="url_sertifikat" required placeholder="https://..." value="">
+        <label class="mb-1.5 block text-[12px] font-semibold" for="url_sertifikat">Link Sertifikat (opsional)</label>
+        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="url" id="url_sertifikat" name="url_sertifikat" placeholder="https://..." value="">
+        <p class="mt-1 text-[11px] text-muted">Isi link jika tidak upload file.</p>
       </div>
       <div>
-        <label class="mb-1.5 block text-[12px] font-semibold" for="tanggal_prestasi">Tanggal Prestasi</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="date" id="tanggal_prestasi" name="tanggal_prestasi" required placeholder="" value="">
+        <label class="mb-1.5 block text-[12px] font-semibold" for="file_sertifikat">Upload File / Foto (opsional)</label>
+        <input class="block w-full rounded-lg border border-line bg-surface px-3 py-2 text-[13px] text-ink outline-none file:mr-3 file:rounded-md file:border-0 file:bg-active file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-ink focus:border-primary" type="file" id="file_sertifikat" name="file_sertifikat" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf,image/*,.pdf" data-file-preview="preview-sertifikat">
+        <p class="mt-1 text-[11px] text-muted">Bisa upload file/foto, atau cukup isi link di atas. Format: JPG, PNG, WEBP, GIF, PDF.</p>
+        <div id="preview-sertifikat"></div>
       </div>
     </div>
 

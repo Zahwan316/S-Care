@@ -3,6 +3,9 @@
 
     $id_catat_pelanggaran = $_GET['id_catat_pelanggaran'];
     $data = show($conn, $id_catat_pelanggaran);
+    $bukti = (string) ($data['url_bukti_foto'] ?? '');
+    $ext = strtolower(pathinfo($bukti, PATHINFO_EXTENSION));
+    $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
 
 ?>
 
@@ -55,8 +58,23 @@
             <td><?= htmlspecialchars((string) ($data['kronologi'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>URL Bukti Foto</td>
-            <td><?= htmlspecialchars((string) ($data['url_bukti_foto'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Foto Bukti</td>
+            <td>
+              <?php if($bukti !== ''): ?>
+                <?php if($isImage): ?>
+                  <a href="<?= htmlspecialchars($bukti, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">
+                    <img src="<?= htmlspecialchars($bukti, ENT_QUOTES, 'UTF-8') ?>" alt="Bukti pelanggaran" class="max-h-72 w-auto rounded-lg border border-line object-contain bg-white">
+                  </a>
+                  <div class="mt-2">
+                    <a class="text-[12px] font-semibold text-primary underline" href="<?= htmlspecialchars($bukti, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Buka foto</a>
+                  </div>
+                <?php else: ?>
+                  <a class="erp-button" href="<?= htmlspecialchars($bukti, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Lihat File</a>
+                <?php endif; ?>
+              <?php else: ?>
+                -
+              <?php endif; ?>
+            </td>
           </tr>
           <tr>
             <td>Tanggal Kejadian</td>

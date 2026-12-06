@@ -643,10 +643,41 @@
         });
       }
 
+      function initFilePreview() {
+        document.querySelectorAll('[data-file-preview]').forEach(function (input) {
+          if (input.dataset.previewBound) return;
+          input.dataset.previewBound = '1';
+          input.addEventListener('change', function () {
+            var targetId = input.getAttribute('data-file-preview');
+            var target = targetId ? document.getElementById(targetId) : null;
+            if (!target) return;
+            target.innerHTML = '';
+            var file = input.files && input.files[0];
+            if (!file) return;
+            if (file.type && file.type.indexOf('image/') === 0) {
+              var img = document.createElement('img');
+              img.src = URL.createObjectURL(file);
+              img.className = 'mt-3 max-h-48 w-auto rounded-lg border border-line object-contain bg-white';
+              img.alt = 'Preview';
+              target.appendChild(img);
+            } else {
+              var box = document.createElement('div');
+              box.className = 'mt-3 rounded-lg border border-line bg-active px-3 py-2 text-[12px] text-muted';
+              box.textContent = 'File dipilih: ' + file.name;
+              target.appendChild(box);
+            }
+          });
+        });
+      }
+
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initSearchSelect);
+        document.addEventListener('DOMContentLoaded', function () {
+          initSearchSelect();
+          initFilePreview();
+        });
       } else {
         initSearchSelect();
+        initFilePreview();
       }
 
       document.addEventListener('click', function (event) {

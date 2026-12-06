@@ -3,6 +3,9 @@
 
     $id_catat_prestasi = $_GET['id_catat_prestasi'];
     $data = show($conn, $id_catat_prestasi);
+    $sertifikat = (string) ($data['url_sertifikat'] ?? '');
+    $ext = strtolower(pathinfo($sertifikat, PATHINFO_EXTENSION));
+    $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
 
 ?>
 
@@ -51,8 +54,23 @@
             <td><?= htmlspecialchars((string) ($data['keterangan'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
           </tr>
           <tr>
-            <td>URL Sertifikat</td>
-            <td><?= htmlspecialchars((string) ($data['url_sertifikat'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+            <td>Sertifikat / File</td>
+            <td>
+              <?php if($sertifikat !== ''): ?>
+                <?php if($isImage): ?>
+                  <a href="<?= htmlspecialchars($sertifikat, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">
+                    <img src="<?= htmlspecialchars($sertifikat, ENT_QUOTES, 'UTF-8') ?>" alt="Sertifikat prestasi" class="max-h-72 w-auto rounded-lg border border-line object-contain bg-white">
+                  </a>
+                  <div class="mt-2">
+                    <a class="text-[12px] font-semibold text-primary underline" href="<?= htmlspecialchars($sertifikat, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Buka file</a>
+                  </div>
+                <?php else: ?>
+                  <a class="erp-button" href="<?= htmlspecialchars($sertifikat, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener">Lihat / Download File</a>
+                <?php endif; ?>
+              <?php else: ?>
+                -
+              <?php endif; ?>
+            </td>
           </tr>
           <tr>
             <td>Tanggal Prestasi</td>

@@ -32,15 +32,55 @@ function getTahunAjaran($conn){
     return $query;
 }
 
+function uploadSertifikat($file, $old = ''){
+    if(!isset($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE){
+        return $old;
+    }
+    if(($file['error'] ?? UPLOAD_ERR_OK) !== UPLOAD_ERR_OK){
+        return $old;
+    }
+
+    $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if(!in_array($ext, $allowed)){
+        return $old;
+    }
+
+    $dir = __DIR__ . '/../uploads/prestasi/';
+    if(!is_dir($dir)){
+        mkdir($dir, 0777, true);
+    }
+
+    $name = 'prestasi_' . date('YmdHis') . '_' . uniqid() . '.' . $ext;
+    if(move_uploaded_file($file['tmp_name'], $dir . $name)){
+        if($old && strpos($old, '/uploads/prestasi/') === 0){
+            $oldPath = __DIR__ . '/..' . $old;
+            if(is_file($oldPath)){
+                @unlink($oldPath);
+            }
+        }
+        return '/uploads/prestasi/' . $name;
+    }
+
+    return $old;
+}
+
 function store($conn, $data){
         [
             'nis' => $nis,
             'id_prestasi' => $id_prestasi,
             'id_tahun_ajar' => $id_tahun_ajar,
             'keterangan' => $keterangan,
-            'url_sertifikat' => $url_sertifikat,
             'tanggal_prestasi' => $tanggal_prestasi,
         ] = $data;
+        $url_input = trim($data['url_sertifikat'] ?? '');
+        $url_sertifikat = '';
+        if(isset($_FILES['file_sertifikat']) && ($_FILES['file_sertifikat']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE){
+            $url_sertifikat = uploadSertifikat($_FILES['file_sertifikat'], '');
+        }
+        if($url_sertifikat === ''){
+            $url_sertifikat = $url_input;
+        }
 
         $sql = "INSERT INTO catat_prestasi (nis, id_prestasi, id_tahun_ajar, keterangan, url_sertifikat, tanggal_prestasi) VALUES ('$nis', '$id_prestasi', '$id_tahun_ajar', '$keterangan', '$url_sertifikat', '$tanggal_prestasi')";
         //fetch data prestasi
@@ -70,14 +110,21 @@ function store($conn, $data){
             'id_prestasi' => $id_prestasi,
             'id_tahun_ajar' => $id_tahun_ajar,
             'keterangan' => $keterangan,
-            'url_sertifikat' => $url_sertifikat,
             'tanggal_prestasi' => $tanggal_prestasi,
         ] = $data;
 
         // ambil data lama untuk hitung selisih poin
-        $old = mysqli_fetch_assoc(mysqli_query($conn, "SELECT nis, id_prestasi FROM ". TABLE_NAME ." WHERE id_catat_prestasi = $id"));
+        $old = mysqli_fetch_assoc(mysqli_query($conn, "SELECT nis, id_prestasi, url_sertifikat FROM ". TABLE_NAME ." WHERE id_catat_prestasi = $id"));
         $old_prestasi = mysqli_fetch_assoc(mysqli_query($conn, "SELECT poin_penghargaan from jenis_prestasi WHERE id_prestasi = " . $old['id_prestasi']));
         $new_prestasi = mysqli_fetch_assoc(mysqli_query($conn, "SELECT poin_penghargaan from jenis_prestasi WHERE id_prestasi = $id_prestasi"));
+        $url_input = trim($data['url_sertifikat'] ?? ($old['url_sertifikat'] ?? ''));
+        $url_sertifikat = $old['url_sertifikat'] ?? '';
+        if(isset($_FILES['file_sertifikat']) && ($_FILES['file_sertifikat']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE){
+            $uploaded = uploadSertifikat($_FILES['file_sertifikat'], $old['url_sertifikat'] ?? '');
+            $url_sertifikat = $uploaded;
+        } else {
+            $url_sertifikat = $url_input;
+        }
 
         $sql = "UPDATE ". TABLE_NAME . " SET nis = '$nis', id_prestasi = '$id_prestasi', id_tahun_ajar = '$id_tahun_ajar', keterangan = '$keterangan', url_sertifikat = '$url_sertifikat', tanggal_prestasi = '$tanggal_prestasi' WHERE id_catat_prestasi = $id";
 
