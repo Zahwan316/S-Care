@@ -1,8 +1,3 @@
-<?php
-    require __DIR__ . '/../../controller/access.php';
-    require __DIR__ / '/../../controller/auth.php'
-?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -670,14 +665,125 @@
         });
       }
 
+      function initTableSearch() {
+        document.querySelectorAll('.erp-content table').forEach(function (table) {
+          if (table.dataset.searchBound || table.hasAttribute('data-no-search')) return;
+
+          var tbody = table.querySelector('tbody');
+          if (!tbody) return;
+
+          var headers = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+            return (th.textContent || '').trim().toLowerCase();
+          });
+          if (headers.length === 2 && headers[0] === 'keterangan' && headers[1] === 'nilai') {
+            return;
+          }
+
+          table.dataset.searchBound = '1';
+
+          var dataRows = Array.prototype.filter.call(tbody.querySelectorAll('tr'), function (tr) {
+            return !tr.querySelector('td[colspan]');
+          });
+
+          var wrap = table.closest('.erp-table-wrap') || table.parentElement;
+          if (!wrap || !wrap.parentElement) return;
+
+          var bar = document.createElement('div');
+          bar.className = 'mb-3 mt-4 flex flex-wrap items-center justify-between gap-3';
+
+          var inputWrap = document.createElement('label');
+          inputWrap.className = 'flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-line bg-canvas px-3 text-muted focus-within:border-primary';
+
+          inputWrap.innerHTML = '<svg class="erp-icon h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"></use></svg>';
+
+          var input = document.createElement('input');
+          input.type = 'search';
+          input.placeholder = 'Cari di tabel...';
+          input.setAttribute('aria-label', 'Cari data tabel');
+          input.className = 'min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-muted';
+          inputWrap.appendChild(input);
+
+          var status = document.createElement('span');
+          status.className = 'text-[12px] text-muted tabular-nums';
+          status.textContent = dataRows.length + ' data';
+
+          bar.appendChild(inputWrap);
+          bar.appendChild(status);
+          wrap.parentElement.insertBefore(bar, wrap);
+
+          var emptyRow = document.createElement('tr');
+          emptyRow.style.display = 'none';
+          emptyRow.setAttribute('data-search-empty', '1');
+          var emptyCell = document.createElement('td');
+          emptyCell.colSpan = Math.max(headers.length, 1);
+          emptyCell.className = 'py-6 text-center text-[13px] text-muted';
+          emptyCell.textContent = 'Tidak ada data yang cocok dengan pencarian.';
+          emptyRow.appendChild(emptyCell);
+          tbody.appendChild(emptyRow);
+
+          function buildMatcher(rawQuery) {
+            var q = (rawQuery || '').trim();
+            if (!q) return function () { return true; };
+
+            var slashRegex = q.match(/^\/(.+)\/([gimsuy]*)$/);
+            if (slashRegex) {
+              try {
+                var re = new RegExp(slashRegex[1], slashRegex[2] || 'i');
+                return function (text) { return re.test(text); };
+              } catch (e) {}
+            }
+
+            if (/[|^$*+?()[\]{}\\]/.test(q)) {
+              try {
+                var patternRe = new RegExp(q, 'i');
+                return function (text) { return patternRe.test(text); };
+              } catch (e) {}
+            }
+
+            var tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+            return function (text) {
+              var lower = text.toLowerCase();
+              return tokens.every(function (token) {
+                return lower.indexOf(token) !== -1;
+              });
+            };
+          }
+
+          input.addEventListener('input', function () {
+            var matcher = buildMatcher(input.value);
+            var visibleCount = 0;
+
+            dataRows.forEach(function (tr) {
+              var rowText = Array.prototype.map.call(tr.querySelectorAll('td'), function (td) {
+                return (td.textContent || '').replace(/\s+/g, ' ').trim();
+              }).join(' ');
+
+              var matched = matcher(rowText);
+              tr.style.display = matched ? '' : 'none';
+              if (matched) visibleCount++;
+            });
+
+            if (dataRows.length > 0) {
+              emptyRow.style.display = visibleCount === 0 ? '' : 'none';
+            }
+
+            status.textContent = input.value.trim()
+              ? 'Menampilkan ' + visibleCount + ' dari ' + dataRows.length + ' data'
+              : dataRows.length + ' data';
+          });
+        });
+      }
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
           initSearchSelect();
           initFilePreview();
+          initTableSearch();
         });
       } else {
         initSearchSelect();
         initFilePreview();
+        initTableSearch();
       }
 
       document.addEventListener('click', function (event) {

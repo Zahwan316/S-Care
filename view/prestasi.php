@@ -1,8 +1,15 @@
 <?php
+require_once __DIR__ . '/../controller/auth.php';
 require_once __DIR__ . '/render.php';
 
 $URL =  "//{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
 $QUERY_URL = $_GET["type"] ?? '';
+
+if(in_array($QUERY_URL, ['add', 'edit', 'delete'], true)){
+    check_role(['admin', 'guru']);
+} else {
+    check_role(['admin', 'guru', 'orang_tua', 'siswa']);
+}
 
 $DIR_ADD = "/../section/prestasi/add.php";
 $DIR_INDEX = "/../section/prestasi/index.php";

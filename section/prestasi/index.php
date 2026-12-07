@@ -1,16 +1,20 @@
 <?php
-    require __DIR__ . '/../../koneksi/index.php';
     require __DIR__ . '/../../controller/access.php';
+    require __DIR__ . '/../../controller/session.php';
+    require __DIR__ . '/../../controller/prestasi.php';
+    $role = strtolower((string)($ROLE ?? $_SESSION['role'] ?? ''));
+    $jabatan = strtolower((string)($JABATAN ?? $_SESSION['jabatan'] ?? ''));
+    $nip = (string)($NIP ?? $_SESSION['nip'] ?? '');
+    $nik = (string)($NIK ?? $_SESSION['nik'] ?? '');
+    $nis = (string)($NIS ?? $_SESSION['nis'] ?? '');
+    if($role === 'guru' && ($jabatan === '' || $jabatan === '-') && $nip !== '' && $nip !== '-'){
+        $rg = mysqli_query($conn, "SELECT jabatan FROM guru WHERE nip = '$nip' LIMIT 1");
+        $gg = $rg ? mysqli_fetch_assoc($rg) : null;
+        if(!empty($gg['jabatan'])){ $jabatan = strtolower((string)$gg['jabatan']); }
+    }
 
-    $sql = "SELECT catat_prestasi.id_catat_prestasi, siswa.nis, siswa.nama_siswa, jenis_prestasi.nama_prestasi,
-            jenis_prestasi.tingkat, jenis_prestasi.poin_penghargaan,
-            tahun_ajaran.tahun, catat_prestasi.tanggal_prestasi, catat_prestasi.keterangan
-            FROM catat_prestasi
-            INNER JOIN siswa ON catat_prestasi.nis = siswa.nis
-            INNER JOIN jenis_prestasi ON catat_prestasi.id_prestasi = jenis_prestasi.id_prestasi
-            INNER JOIN tahun_ajaran ON catat_prestasi.id_tahun_ajar = tahun_ajaran.id_tahun
-            ;";
-    $result = mysqli_query($conn, $sql);
+    $result = index($conn, $role, $jabatan, $nip, $nik, $nis);
+    $isSiswaOrOrtu = ($role === 'siswa' || $role === 'orang tua' || $role === 'orang_tua');
     $header_table = ['NIS', 'Nama Siswa', 'Nama Prestasi', 'Tingkat', 'Poin', 'Tahun', 'Tanggal', 'Keterangan', 'Aksi'];
 ?>
 
@@ -19,10 +23,24 @@
       <div class="erp-card-header">
         <div>
           <h2 class="erp-card-title font-bold">Prestasi</h2>
-          <p class="erp-card-subtitle">Data prestasi pada sekolah ini</p>
+          <p class="erp-card-subtitle">
+            <?php if($role == 'guru' && $jabatan === 'wali_kelas'): ?>
+              Data prestasi siswa di kelas yang Anda wali-kelasi
+            <?php elseif($role == 'guru' && $jabatan === 'mapel'): ?>
+              Riwayat prestasi yang Anda catat
+            <?php elseif($role == 'orang tua' || $role == 'orang_tua'): ?>
+              Data prestasi siswa berdasarkan orang tua
+            <?php elseif($role == 'siswa'): ?>
+              Data prestasi Anda
+            <?php else: ?>
+              Data prestasi pada sekolah ini
+            <?php endif; ?>
+          </p>
         </div>
         <div>
+            <?php if(!$isSiswaOrOrtu): ?>
             <a href="?type=add"><button class='erp-button'>Tambah Prestasi</button></a>
+            <?php endif; ?>
         </div>
       </div>
 
@@ -49,8 +67,10 @@
               <td>
                 <div class="erp-action-cell">
                   <a class="erp-action-button" href="?type=show&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <?php if(!$isSiswaOrOrtu): ?>
                   <a class="erp-action-button" href="?type=edit&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
                   <a class="erp-action-button erp-action-button--danger" href="?type=delete&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="?type=delete&id_catat_prestasi=<?= $row['id_catat_prestasi'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <?php endif; ?>
                 </div>
               </td>
             </tr>

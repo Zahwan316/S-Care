@@ -1,6 +1,11 @@
 <?php
     require __DIR__ . '/../../koneksi/index.php';
     require __DIR__ . '/../../controller/access.php';
+    require __DIR__ . '/../../controller/session.php';
+
+    $role = strtolower((string)($ROLE ?? $_SESSION['role'] ?? ''));
+    $jabatan = strtolower((string)($JABATAN ?? $_SESSION['jabatan'] ?? ''));
+    $isWaliKelas = ($role === 'guru' && $jabatan === 'wali_kelas');
 
     $sql = "SELECT * FROM jenis_prestasi;";
     $result = mysqli_query($conn, $sql);
@@ -15,7 +20,9 @@
           <p class="erp-card-subtitle">Data jenis prestasi pada sekolah ini</p>
         </div>
         <div>
+            <?php if(!$isWaliKelas): ?>
             <a href="?type=add"><button class='erp-button'>Tambah Jenis Prestasi</button></a>
+            <?php endif; ?>
         </div>
       </div>
 
@@ -37,8 +44,10 @@
               <td>
                 <div class="erp-action-cell">
                   <a class="erp-action-button" href="?type=show&id_prestasi=<?= $row['id_prestasi'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <?php if(!$isWaliKelas): ?>
                   <a class="erp-action-button" href="?type=edit&id_prestasi=<?= $row['id_prestasi'] ?>" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
                   <a class="erp-action-button erp-action-button--danger" href="?type=delete&id_prestasi=<?= $row['id_prestasi'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="?type=delete&id_prestasi=<?= $row['id_prestasi'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <?php endif; ?>
                 </div>
               </td>
             </tr>

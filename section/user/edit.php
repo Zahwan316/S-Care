@@ -38,8 +38,9 @@
         <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="email" id="email" name="email" required placeholder="nama@sekolah.sch.id" value="<?= htmlspecialchars((string) ($data['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
       </div>
       <div>
-        <label class="mb-1.5 block text-[12px] font-semibold" for="password">Password</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="text" id="password" name="password" required placeholder="Masukkan password" value="<?= htmlspecialchars((string) ($data['password'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        <label class="mb-1.5 block text-[12px] font-semibold" for="password">Password Baru (opsional)</label>
+        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="text" id="password" name="password" placeholder="Kosongkan jika tidak diubah" value="">
+        <p class="mt-1 text-[11px] text-muted">Jika diisi, password akan disimpan sebagai MD5.</p>
       </div>
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="role">Role</label>

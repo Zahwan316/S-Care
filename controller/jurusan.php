@@ -15,7 +15,13 @@ function store($conn, $data){
         [
             'nama_jurusan' => $nama_jurusan,
         ] = $data;
-
+       /*  $check = "SELECT jurusan.nama_jurusan WHERE jurusan.nama_jurusan = '$nama_jurusan'";
+        $res_check = mysqli_query($conn, $check);
+        $data = mysqli_fetch_assoc($res_check);
+        if($data != null || $data == ''){
+          var_dump("Data sudah ada!");  
+          exit;
+        } */
         $sql = "INSERT INTO jurusan (nama_jurusan) VALUES ('$nama_jurusan')";
         $result = mysqli_query($conn, $sql);
 

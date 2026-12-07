@@ -25,6 +25,17 @@ function getKelas($conn){
     return $query;
 }
 
+function createUserForSiswa($conn, $nis, $nama_siswa){
+    $username = 'siswa_' . $nis;
+    $email = 'siswa' . $nis . '@s-care.sch.id';
+    $password = md5('123456');
+    $role = 'siswa';
+
+    $sql = "INSERT INTO user (username, email, password, role) VALUES ('$username', '$email', '$password', '$role')";
+    mysqli_query($conn, $sql);
+    return mysqli_insert_id($conn);
+}
+
 function store($conn, $data){
         [
             'nis' => $nis,
@@ -37,10 +48,17 @@ function store($conn, $data){
             'total_poin_prestasi' => $total_poin_prestasi,
         ] = $data;
 
-        $sql = "INSERT INTO siswa (nis, nama_siswa, jenis_kelamin, alamat, nik_ortu, id_kelas, total_poin_pelanggaran, total_poin_prestasi) VALUES ('$nis', '$nama_siswa', '$jenis_kelamin', '$alamat', '$nik_ortu', '$id_kelas', '$total_poin_pelanggaran', '$total_poin_prestasi')";
-        $result = mysqli_query($conn, $sql);
-
-        header("location:/view/siswa.php?success=ditambahkan");
+        mysqli_begin_transaction($conn);
+        try{
+            $id_user = createUserForSiswa($conn, $nis, $nama_siswa);
+            $sql = "INSERT INTO siswa (nis, nama_siswa, jenis_kelamin, alamat, nik_ortu, id_kelas, id_user, total_poin_pelanggaran, total_poin_prestasi) VALUES ('$nis', '$nama_siswa', '$jenis_kelamin', '$alamat', '$nik_ortu', '$id_kelas', '$id_user', '$total_poin_pelanggaran', '$total_poin_prestasi')";
+            mysqli_query($conn, $sql);
+            mysqli_commit($conn);
+            header("location:/view/siswa.php?success=ditambahkan");
+        } catch(Exception $e){
+            mysqli_rollback($conn);
+            header("location:/view/siswa.php?error=tambah");
+        }
 }
 
     function show($conn, $id){

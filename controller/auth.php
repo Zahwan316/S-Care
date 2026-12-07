@@ -1,6 +1,8 @@
 <?php
 
-session_start();
+if(session_status() === PHP_SESSION_NONE){
+    session_start();
+}
 
 function throwback_empty_id($target){
     if($target == '' || $target == null){
@@ -9,18 +11,47 @@ function throwback_empty_id($target){
 }
 
 function check_session(){
-    if($_SESSION['token'] == null){
-        header("location:/../section/auth/login.php");
-        return false;
+    $role = strtolower((string)($_SESSION['role'] ?? ''));
+    if($role === ''){
+        header("location: /view/auth/login.php");
+        exit;
     }
 
     return true;
 }
 
-function check_role($role, $accepted_role){
-    
-}
+function check_role($accepted_roles = [], $accepted_jabatan = []){
+    check_session();
 
-check_session();
+    $role = strtolower((string)($_SESSION['role'] ?? ''));
+    $jabatan = strtolower((string)($_SESSION['jabatan'] ?? ''));
+
+    if($role === 'orang tua'){
+        $role = 'orang_tua';
+    }
+
+    $normalized_roles = array_map(function($r){
+        $r = strtolower((string)$r);
+        return $r === 'orang tua' ? 'orang_tua' : $r;
+    }, $accepted_roles);
+
+    if(!empty($normalized_roles) && !in_array($role, $normalized_roles, true)){
+        header("location: /view/home.php?error=akses");
+        exit;
+    }
+
+    if($role === 'guru' && !empty($accepted_jabatan)){
+        $normalized_jabatan = array_map(function($j){
+            return strtolower((string)$j);
+        }, $accepted_jabatan);
+
+        if(!in_array($jabatan, $normalized_jabatan, true)){
+            header("location: /view/home.php?error=akses");
+            exit;
+        }
+    }
+
+    return true;
+}
 
 ?>

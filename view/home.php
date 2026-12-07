@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../controller/auth.php';
+check_session();
 
 require_once __DIR__ . '/render.php';
 

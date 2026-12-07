@@ -1,18 +1,78 @@
 <?php
     require __DIR__ . '/../../koneksi/index.php';
     require __DIR__ . '/../../controller/access.php';
+    require __DIR__ . '/../../controller/session.php';
 
-    $sql = "SELECT siswa.nis, siswa.nama_siswa, siswa.jenis_kelamin,
-            siswa.alamat, siswa.total_poin_pelanggaran, siswa.total_poin_prestasi,
-            kelas.nama_kelas, orang_tua.nama_ortu, siswa.nik_ortu
-            FROM siswa 
-            INNER JOIN orang_tua ON siswa.nik_ortu = orang_tua.nik
-            INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas
-            ORDER BY siswa.created_at ASC
-            ;
-            ";
-    $result = mysqli_query($conn, $sql);
-    $header_table = ['NIS', 'Nama Siswa', 'Jenis Kelamin', 'Alamat', 'NIK Ortu', 'Kelas', 'Total Poin Pelanggaran', 'Total Poin Prestasi', 'Aksi'];
+     $header_table = ['NIS', 'Nama Siswa', 'Jenis Kelamin', 'Alamat', 'NIK Ortu', 'Kelas', 'Total Poin Pelanggaran', 'Total Poin Prestasi', 'Aksi'];
+
+    $role = strtolower((string)($ROLE ?? $_SESSION['role'] ?? ''));
+    $jabatan = strtolower((string)($JABATAN ?? $_SESSION['jabatan'] ?? ''));
+    $nip = (string)($NIP ?? $_SESSION['nip'] ?? '');
+
+    // fallback untuk session lama yang belum menyimpan jabatan/nip dengan benar
+    if($role === 'guru' && ($jabatan === '' || $jabatan === '-') && $nip !== '' && $nip !== '-'){
+        $rg = mysqli_query($conn, "SELECT jabatan FROM guru WHERE nip = '$nip' LIMIT 1");
+        $gg = $rg ? mysqli_fetch_assoc($rg) : null;
+        if(!empty($gg['jabatan'])){
+            $jabatan = strtolower((string)$gg['jabatan']);
+        }
+    }
+
+    if(($role === 'guru' && $jabatan === 'wali_kelas') || ($role == 'guru' && $jabatan == 'bk')){
+        $sql_kelas = "SELECT kelas.id_kelas FROM kelas WHERE kelas.id_wali_kelas = '$nip' LIMIT 1";
+        $res_kelas = mysqli_query($conn, $sql_kelas);
+        $kelas = $res_kelas ? mysqli_fetch_assoc($res_kelas) : null;
+        $id_kelas_wali = $kelas['id_kelas'] ?? 0;
+
+        $sql = "SELECT siswa.nis, siswa.nama_siswa, siswa.jenis_kelamin,
+                siswa.alamat, siswa.total_poin_pelanggaran, siswa.total_poin_prestasi,
+                kelas.nama_kelas, orang_tua.nama_ortu, siswa.nik_ortu
+                FROM siswa 
+                INNER JOIN orang_tua ON siswa.nik_ortu = orang_tua.nik
+                INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas               
+                WHERE siswa.id_kelas = '$id_kelas_wali'
+                ORDER BY siswa.created_at ASC
+                ;";
+        $result = mysqli_query($conn, $sql);
+    }
+    else if($role === 'admin'){
+        $sql = "SELECT siswa.nis, siswa.nama_siswa, siswa.jenis_kelamin,
+                siswa.alamat, siswa.total_poin_pelanggaran, siswa.total_poin_prestasi,
+                kelas.nama_kelas, orang_tua.nama_ortu, siswa.nik_ortu
+                FROM siswa 
+                INNER JOIN orang_tua ON siswa.nik_ortu = orang_tua.nik
+                INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas                            
+                ORDER BY siswa.created_at ASC
+                ;";
+        $result = mysqli_query($conn, $sql);
+    }
+    else if($role === 'guru' && $jabatan === 'mapel'){
+        $sql = "SELECT siswa.nis, siswa.nama_siswa, siswa.jenis_kelamin,
+                siswa.alamat, siswa.total_poin_pelanggaran, siswa.total_poin_prestasi,
+                kelas.nama_kelas, orang_tua.nama_ortu, siswa.nik_ortu
+                FROM siswa 
+                INNER JOIN orang_tua ON siswa.nik_ortu = orang_tua.nik
+                INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas
+                WHERE 1=0";
+        $result = mysqli_query($conn, $sql);
+    }
+    else {
+        $sql = "SELECT siswa.nis, siswa.nama_siswa, siswa.jenis_kelamin,
+                siswa.alamat, siswa.total_poin_pelanggaran, siswa.total_poin_prestasi,
+                kelas.nama_kelas, orang_tua.nama_ortu, siswa.nik_ortu
+                FROM siswa 
+                INNER JOIN orang_tua ON siswa.nik_ortu = orang_tua.nik
+                INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas
+                WHERE 1=0";
+        $result = mysqli_query($conn, $sql);
+    }
+
+    if(!$result){
+        $result = mysqli_query($conn, "SELECT siswa.nis, siswa.nama_siswa, siswa.jenis_kelamin, siswa.alamat, siswa.total_poin_pelanggaran, siswa.total_poin_prestasi, kelas.nama_kelas, orang_tua.nama_ortu, siswa.nik_ortu FROM siswa INNER JOIN orang_tua ON siswa.nik_ortu = orang_tua.nik INNER JOIN kelas ON siswa.id_kelas = kelas.id_kelas WHERE 1=0");
+    }
+    
+    
+   
 ?>
 
 
@@ -20,10 +80,20 @@
       <div class="erp-card-header">
         <div>
           <h2 class="erp-card-title font-bold">Siswa</h2>
-          <p class="erp-card-subtitle">Data siswa pada sekolah ini</p>
+          <p class="erp-card-subtitle">
+            <?php if($role === 'guru' && $jabatan === 'wali_kelas'): ?>
+              Data siswa di kelas yang Anda wali-kelasi
+            <?php elseif($role === 'guru' && $jabatan === 'mapel'): ?>
+              Guru mapel tidak memiliki akses daftar siswa. Gunakan menu Prestasi/Pelanggaran untuk riwayat yang Anda input.
+            <?php else: ?>
+              Data siswa pada sekolah ini
+            <?php endif; ?>
+          </p>
         </div>
         <div>
+            <?php if(!($role === 'guru' && $jabatan === 'mapel')): ?>
             <a href="?type=add"><button class='erp-button'>Tambah Siswa</button></a>
+            <?php endif; ?>
         </div>
       </div>
 

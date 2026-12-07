@@ -3,8 +3,50 @@ require __DIR__ . "/../koneksi/index.php";
 
 const TABLE_NAME = "catat_prestasi";
 
-function index(){
+function index($conn, $role = '', $jabatan = '', $nip = '', $nik = '', $nis = ''){
+    $role = strtolower((string)$role);
+    $jabatan = strtolower((string)$jabatan);
 
+    if($role === 'guru' && ($jabatan === '' || $jabatan === '-') && $nip !== '' && $nip !== '-'){
+        $rg = mysqli_query($conn, "SELECT jabatan FROM guru WHERE nip = '$nip' LIMIT 1");
+        $gg = $rg ? mysqli_fetch_assoc($rg) : null;
+        if(!empty($gg['jabatan'])){ $jabatan = strtolower((string)$gg['jabatan']); }
+    }
+
+    $sql = "SELECT catat_prestasi.id_catat_prestasi, siswa.nis, siswa.nama_siswa, jenis_prestasi.nama_prestasi,
+            jenis_prestasi.tingkat, jenis_prestasi.poin_penghargaan,
+            tahun_ajaran.tahun, catat_prestasi.tanggal_prestasi, catat_prestasi.keterangan
+            FROM catat_prestasi
+            INNER JOIN siswa ON catat_prestasi.nis = siswa.nis
+            INNER JOIN jenis_prestasi ON catat_prestasi.id_prestasi = jenis_prestasi.id_prestasi
+            INNER JOIN tahun_ajaran ON catat_prestasi.id_tahun_ajar = tahun_ajaran.id_tahun";
+
+    if($role == 'guru' && $jabatan === 'wali_kelas'){
+        $sql_kelas = "SELECT kelas.id_kelas FROM kelas WHERE kelas.id_wali_kelas = '$nip' LIMIT 1";
+        $res_kelas = mysqli_query($conn, $sql_kelas);
+        $kelas = mysqli_fetch_assoc($res_kelas);
+        $id_kelas_wali = $kelas['id_kelas'] ?? 0;
+        $sql .= " WHERE siswa.id_kelas = '$id_kelas_wali'";
+    } else if($role == 'guru' && $jabatan === 'mapel'){
+        $sql .= " WHERE catat_prestasi.nip_pencatat = '$nip'";
+    } else if($role == 'orang tua' || $role == 'orang_tua'){
+        if($nik === '' || $nik === '-'){
+            $sql .= " WHERE 1=0";
+        } else {
+            $sql .= " WHERE siswa.nik_ortu = '$nik'";
+        }
+    } else if($role == 'siswa'){
+        if($nis === '' || $nis === '-'){
+            $sql .= " WHERE 1=0";
+        } else {
+            $sql .= " WHERE siswa.nis = '$nis'";
+        }
+    }
+
+    $sql .= " ORDER BY catat_prestasi.created_at DESC";
+    $query = mysqli_query($conn, $sql);
+
+    return $query;
 }
 
 function add(){
@@ -19,7 +61,7 @@ function getSiswa($conn){
 }
 
 function getJenisPrestasi($conn){
-    $sql = "SELECT id_prestasi, nama_prestasi FROM jenis_prestasi";
+    $sql = "SELECT id_prestasi, nama_prestasi, tingkat FROM jenis_prestasi";
     $query = mysqli_query($conn, $sql);
 
     return $query;
@@ -73,6 +115,8 @@ function store($conn, $data){
             'keterangan' => $keterangan,
             'tanggal_prestasi' => $tanggal_prestasi,
         ] = $data;
+        $nip_pencatat = $data['nip_pencatat'] ?? null;
+        $nip_pencatat_sql = ($nip_pencatat === null || $nip_pencatat === '' ) ? "NULL" : "'$nip_pencatat'";
         $url_input = trim($data['url_sertifikat'] ?? '');
         $url_sertifikat = '';
         if(isset($_FILES['file_sertifikat']) && ($_FILES['file_sertifikat']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE){
@@ -82,7 +126,7 @@ function store($conn, $data){
             $url_sertifikat = $url_input;
         }
 
-        $sql = "INSERT INTO catat_prestasi (nis, id_prestasi, id_tahun_ajar, keterangan, url_sertifikat, tanggal_prestasi) VALUES ('$nis', '$id_prestasi', '$id_tahun_ajar', '$keterangan', '$url_sertifikat', '$tanggal_prestasi')";
+        $sql = "INSERT INTO catat_prestasi (nis, id_prestasi, id_tahun_ajar, nip_pencatat, keterangan, url_sertifikat, tanggal_prestasi) VALUES ('$nis', '$id_prestasi', '$id_tahun_ajar', $nip_pencatat_sql, '$keterangan', '$url_sertifikat', '$tanggal_prestasi')";
         //fetch data prestasi
         $data_prestasi = mysqli_fetch_assoc(mysqli_query($conn, "SELECT poin_penghargaan from jenis_prestasi WHERE id_prestasi = $id_prestasi"));
         //update poin siswa

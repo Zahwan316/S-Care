@@ -1,10 +1,40 @@
 <?php
     require __DIR__ . '/../../controller/prestasi.php';
-    $resSiswa = getSiswa($conn);
+    require __DIR__ . '/../../controller/session.php';
+    $role = strtolower((string)($ROLE ?? $_SESSION['role'] ?? ''));
+    $jabatan = strtolower((string)($JABATAN ?? $_SESSION['jabatan'] ?? ''));
+    $nip = (string)($NIP ?? $_SESSION['nip'] ?? '');
+    if($role === 'guru' && ($jabatan === '' || $jabatan === '-') && $nip !== '' && $nip !== '-'){
+        $rg = mysqli_query($conn, "SELECT jabatan FROM guru WHERE nip = '$nip' LIMIT 1");
+        $gg = $rg ? mysqli_fetch_assoc($rg) : null;
+        if(!empty($gg['jabatan'])){ $jabatan = strtolower((string)$gg['jabatan']); }
+    }
+
+    $id_kelas_wali = null;
+    if($role == 'guru' && $jabatan === 'wali_kelas'){
+        $resKelasWali = mysqli_query($conn, "SELECT id_kelas FROM kelas WHERE id_wali_kelas = '$nip' LIMIT 1");
+        $kelasWali = mysqli_fetch_assoc($resKelasWali);
+        $id_kelas_wali = $kelasWali['id_kelas'] ?? 0;
+        $resSiswa = mysqli_query($conn, "SELECT nis, nama_siswa FROM siswa WHERE id_kelas = '$id_kelas_wali'");
+    } else {
+        $resSiswa = getSiswa($conn);
+    }
+
     $resJenisPrestasi = getJenisPrestasi($conn);
     $resTahunAjaran = getTahunAjaran($conn);
 
     if(isset($_POST['submit_button'])){
+        if($role == 'guru' && $jabatan === 'wali_kelas'){
+            $nisPost = (int) ($_POST['nis'] ?? 0);
+            $cek = mysqli_query($conn, "SELECT nis FROM siswa WHERE nis = '$nisPost' AND id_kelas = '$id_kelas_wali' LIMIT 1");
+            if(!mysqli_fetch_assoc($cek)){
+                header('location:/view/prestasi.php?error=akses');
+                exit;
+            }
+        }
+        if($role === 'guru'){
+            $_POST['nip_pencatat'] = $nip;
+        }
         store($conn, $_POST);
     }
 ?>
@@ -43,7 +73,7 @@
         <select data-search-select data-placeholder="Pilih Jenis Prestasi" class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-primary" id="id_prestasi" name="id_prestasi" required>
             <option value="" selected disabled>Pilih Jenis Prestasi</option>
             <?php while($opt = mysqli_fetch_assoc($resJenisPrestasi)): ?>
-                <option value="<?= $opt['id_prestasi'] ?>" data-label="<?= htmlspecialchars((string) $opt['nama_prestasi'], ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars((string) $opt['id_prestasi'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $opt['nama_prestasi'], ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars((string) $opt['id_prestasi'], ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="<?= $opt['id_prestasi'] ?>" data-label="<?= htmlspecialchars((string) $opt['nama_prestasi'], ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars((string) $opt['id_prestasi'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $opt['nama_prestasi'], ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars((string) $opt['tingkat'], ENT_QUOTES, 'UTF-8') ?></option>
             <?php endwhile ?>
         </select>
       </div>
@@ -52,7 +82,7 @@
         <select data-search-select data-placeholder="Pilih Tahun Ajaran" class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-primary" id="id_tahun_ajar" name="id_tahun_ajar" required>
             <option value="" selected disabled>Pilih Tahun Ajaran</option>
             <?php while($opt = mysqli_fetch_assoc($resTahunAjaran)): ?>
-                <option value="<?= $opt['id_tahun'] ?>" data-label="<?= htmlspecialchars((string) ($opt['tahun'] . ' - Semester ' . $opt['semester']), ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars((string) $opt['id_tahun'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) ($opt['tahun'] . ' - Semester ' . $opt['semester']), ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars((string) $opt['id_tahun'], ENT_QUOTES, 'UTF-8') ?></option>
+                <option value="<?= $opt['id_tahun'] ?>" data-label="<?= htmlspecialchars((string) ($opt['tahun'] . ' - Semester ' . $opt['semester']), ENT_QUOTES, 'UTF-8') ?>" data-id="<?= htmlspecialchars((string) $opt['id_tahun'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) ($opt['tahun'] . ' - Semester ' . $opt['semester']), ENT_QUOTES, 'UTF-8') ?> </option>
             <?php endwhile ?>
         </select>
       </div>

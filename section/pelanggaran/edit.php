@@ -83,7 +83,7 @@
       </div>
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="url_bukti_foto">Link Bukti Foto (opsional)</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="url" id="url_bukti_foto" name="url_bukti_foto" placeholder="https://..." value="<?= htmlspecialchars((string) ($data['url_bukti_foto'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="text" id="url_bukti_foto" name="url_bukti_foto" placeholder="https://..." value="<?= htmlspecialchars((string) ($data['url_bukti_foto'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
         <p class="mt-1 text-[11px] text-muted">Isi link jika tidak upload foto, atau untuk mengganti link.</p>
       </div>
       <div>

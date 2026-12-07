@@ -3,8 +3,51 @@ require __DIR__ . "/../koneksi/index.php";
 
 const TABLE_NAME = "catat_pelanggaran";
 
-function index(){
+function index($conn, $role = '', $jabatan = '', $nip = '', $nik = '', $nis = ''){
+    $role = strtolower((string)$role);
+    $jabatan = strtolower((string)$jabatan);
 
+    if($role === 'guru' && ($jabatan === '' || $jabatan === '-') && $nip !== '' && $nip !== '-'){
+        $rg = mysqli_query($conn, "SELECT jabatan FROM guru WHERE nip = '$nip' LIMIT 1");
+        $gg = $rg ? mysqli_fetch_assoc($rg) : null;
+        if(!empty($gg['jabatan'])){ $jabatan = strtolower((string)$gg['jabatan']); }
+    }
+
+    $sql = "SELECT catat_pelanggaran.id_catat_pelanggaran, siswa.nis, siswa.nama_siswa, jenis_pelanggaraan.nama_pelanggaran,
+            jenis_pelanggaraan.bobot_poin, guru.nama_guru AS pelapor,
+            tahun_ajaran.tahun, catat_pelanggaran.tanggal_kejadian, catat_pelanggaran.kronologi
+            FROM catat_pelanggaran
+            INNER JOIN siswa ON catat_pelanggaran.nis = siswa.nis
+            INNER JOIN jenis_pelanggaraan ON catat_pelanggaran.id_pelanggaran = jenis_pelanggaraan.id_pelanggaran
+            INNER JOIN guru ON catat_pelanggaran.nip_pelapor = guru.nip
+            INNER JOIN tahun_ajaran ON catat_pelanggaran.id_tahun_ajaran = tahun_ajaran.id_tahun";
+
+    if($role == 'guru' && $jabatan === 'wali_kelas'){
+        $sql_kelas = "SELECT kelas.id_kelas FROM kelas WHERE kelas.id_wali_kelas = '$nip' LIMIT 1";
+        $res_kelas = mysqli_query($conn, $sql_kelas);
+        $kelas = mysqli_fetch_assoc($res_kelas);
+        $id_kelas_wali = $kelas['id_kelas'] ?? 0;
+        $sql .= " WHERE siswa.id_kelas = '$id_kelas_wali'";
+    } else if($role == 'guru' && $jabatan === 'mapel'){
+        $sql .= " WHERE catat_pelanggaran.nip_pelapor = '$nip'";
+    } else if($role == 'orang tua' || $role == 'orang_tua'){
+        if($nik === '' || $nik === '-'){
+            $sql .= " WHERE 1=0";
+        } else {
+            $sql .= " WHERE siswa.nik_ortu = '$nik'";
+        }
+    } else if($role == 'siswa'){
+        if($nis === '' || $nis === '-'){
+            $sql .= " WHERE 1=0";
+        } else {
+            $sql .= " WHERE siswa.nis = '$nis'";
+        }
+    }
+
+    $sql .= " ORDER BY catat_pelanggaran.created_at DESC";
+    $query = mysqli_query($conn, $sql);
+
+    return $query;
 }
 
 function add(){

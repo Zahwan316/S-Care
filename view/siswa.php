@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../controller/auth.php';
+check_role(['admin', 'guru'], ['bk', 'wali_kelas']);
+
 require_once __DIR__ . '/render.php';
 
 $URL =  "//{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";

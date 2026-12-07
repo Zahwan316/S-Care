@@ -7,7 +7,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Masuk · ERP Software</title>
+  <title>Masuk · S-CARE</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,8 +61,8 @@
           <input class="erp-login-input" id="username" name="username" type="text" autocomplete="username" placeholder="Masukkan username" required>
         </div>
         <div class="mb-2">
-          <label class="erp-login-label" for="password">Kata sandi</label>
-          <input class="erp-login-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+          <label class="erp-login-label" for="password">Password</label>
+          <input class="erp-login-input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan Password" required>
         </div>
         <div class='mb-6'>
             <h2 class='font-bold text-red-400'><?php if($ERROR_LOGIN_MESSAGE != ''){echo $ERROR_LOGIN_MESSAGE;} ?></h2>

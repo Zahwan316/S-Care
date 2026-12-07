@@ -19,16 +19,16 @@
   </div>
 
   <div class="erp-header-right">
-    <label class="erp-search">
+    <!--<label class="erp-search">
       <svg class="erp-icon h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-search"></use></svg>
       <input type="search" placeholder="Search" aria-label="Search">
       <span class="erp-kbd">⌘F</span>
-    </label>
+    </label>-->
 
-    <button class="erp-task-pill" type="button">
+    <!--<button class="erp-task-pill" type="button">
       <span class="erp-task-dot"></span>
       12 New Task
-    </button>
+    </button>-->
 
     <div class="erp-theme-toggle" data-theme-group>
       <button class="erp-icon-button is-active" type="button" data-theme-set="light" aria-label="Light mode" aria-pressed="true">

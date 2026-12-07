@@ -19,6 +19,7 @@ function store($conn, $data){
             'role' => $role,
         ] = $data;
 
+        $password = md5($password);
         $sql = "INSERT INTO user (username, email, password, role) VALUES ('$username', '$email', '$password', '$role')";
         $result = mysqli_query($conn, $sql);
 
@@ -43,7 +44,13 @@ function store($conn, $data){
             'password' => $password,
             'role' => $role,
         ] = $data;
-        $sql = "UPDATE ". TABLE_NAME . " SET username = '$username', email = '$email', password = '$password', role = '$role' WHERE id_user = $id";
+        $password = trim((string)$password);
+        if($password !== ''){
+            $password = md5($password);
+            $sql = "UPDATE ". TABLE_NAME . " SET username = '$username', email = '$email', password = '$password', role = '$role' WHERE id_user = $id";
+        } else {
+            $sql = "UPDATE ". TABLE_NAME . " SET username = '$username', email = '$email', role = '$role' WHERE id_user = $id";
+        }
 
         mysqli_begin_transaction($conn);
 

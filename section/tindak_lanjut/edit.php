@@ -32,10 +32,7 @@
 
   <form action="" method="post" class="mt-6">
     <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-      <div>
-        <label class="mb-1.5 block text-[12px] font-semibold" for="id_tindak_lanjut">ID Tindak Lanjut</label>
-        <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="text" id="id_tindak_lanjut" name="id_tindak_lanjut" required placeholder="Contoh: TL0001" value="<?= htmlspecialchars((string) ($data['id_tindak_lanjut'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" readonly>
-      </div>
+      
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="nip_guru_bk">Guru BK</label>
         <select data-search-select data-placeholder="Pilih Guru BK" class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none focus:border-primary" id="nip_guru_bk" name="nip_guru_bk" required>

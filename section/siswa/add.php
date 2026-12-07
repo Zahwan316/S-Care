@@ -1,9 +1,29 @@
 <?php
     require __DIR__ . '/../../controller/siswa.php';
+    require __DIR__ . '/../../controller/session.php';
+    $role = strtolower((string)($ROLE ?? $_SESSION['role'] ?? ''));
+    $jabatan = strtolower((string)($JABATAN ?? $_SESSION['jabatan'] ?? ''));
+    $nip = (string)($NIP ?? $_SESSION['nip'] ?? '');
+    if($role === 'guru' && ($jabatan === '' || $jabatan === '-') && $nip !== '' && $nip !== '-'){
+        $rg = mysqli_query($conn, "SELECT jabatan FROM guru WHERE nip = '$nip' LIMIT 1");
+        $gg = $rg ? mysqli_fetch_assoc($rg) : null;
+        if(!empty($gg['jabatan'])){ $jabatan = strtolower((string)$gg['jabatan']); }
+    }
     $resOrtu = getOrtu($conn);
-    $resKelas = getKelas($conn);
+    $id_kelas_wali = null;
+    if($role == 'guru' && $jabatan === 'wali_kelas'){
+        $resKelasWali = mysqli_query($conn, "SELECT id_kelas FROM kelas WHERE id_wali_kelas = '$nip' LIMIT 1");
+        $kelasWali = mysqli_fetch_assoc($resKelasWali);
+        $id_kelas_wali = $kelasWali['id_kelas'] ?? 0;
+        $resKelas = mysqli_query($conn, "SELECT id_kelas, nama_kelas FROM kelas WHERE id_kelas = '$id_kelas_wali'");
+    } else {
+        $resKelas = getKelas($conn);
+    }
 
     if(isset($_POST['submit_button'])){
+        if($role == 'guru' && $jabatan === 'wali_kelas'){
+            $_POST['id_kelas'] = $id_kelas_wali;
+        }
         store($conn, $_POST);
     }
 ?>
@@ -73,6 +93,9 @@
       <div>
         <label class="mb-1.5 block text-[12px] font-semibold" for="total_poin_prestasi">Total Poin Prestasi</label>
         <input class="h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink outline-none placeholder:text-muted focus:border-primary" type="number" id="total_poin_prestasi" name="total_poin_prestasi" required placeholder="0" value="">
+      </div>
+      <div class="md:col-span-2 rounded-lg border border-line bg-active px-3 py-2 text-[12px] text-muted">
+        Akun user siswa akan dibuat otomatis saat data disimpan (username: <span class="font-semibold">siswa_&lt;NIS&gt;</span>, password default: <span class="font-semibold">123456</span>).
       </div>
     </div>
 

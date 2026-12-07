@@ -1,6 +1,11 @@
 <?php
     require __DIR__ . '/../../koneksi/index.php';
     require __DIR__ . '/../../controller/access.php';
+    require __DIR__ . '/../../controller/session.php';
+
+    $role = strtolower((string)($ROLE ?? $_SESSION['role'] ?? ''));
+    $jabatan = strtolower((string)($JABATAN ?? $_SESSION['jabatan'] ?? ''));
+    $isWaliKelas = ($role === 'guru' && $jabatan === 'wali_kelas');
 
     $sql = "SELECT * FROM kategori_pelanggaran;";
     $result = mysqli_query($conn, $sql);
@@ -15,7 +20,9 @@
           <p class="erp-card-subtitle">Data kategori pelanggaran pada sekolah ini</p>
         </div>
         <div>
+            <?php if(!$isWaliKelas): ?>
             <a href="?type=add"><button class='erp-button'>Tambah Kategori Pelanggaran</button></a>
+            <?php endif; ?>
         </div>
       </div>
 
@@ -36,8 +43,10 @@
               <td>
                 <div class="erp-action-cell">
                   <a class="erp-action-button" href="?type=show&id_kategori=<?= $row['id_kategori'] ?>" title="Lihat" aria-label="Lihat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-eye"></use></svg></a>
+                  <?php if(!$isWaliKelas): ?>
                   <a class="erp-action-button" href="?type=edit&id_kategori=<?= $row['id_kategori'] ?>" title="Edit" aria-label="Edit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"></use></svg></a>
                   <a class="erp-action-button erp-action-button--danger" href="?type=delete&id_kategori=<?= $row['id_kategori'] ?>" title="Hapus" aria-label="Hapus" data-confirm-delete data-delete-url="?type=delete&id_kategori=<?= $row['id_kategori'] ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-trash"></use></svg></a>
+                  <?php endif; ?>
                 </div>
               </td>
             </tr>
